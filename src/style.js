@@ -7,11 +7,12 @@
 //   風格 4：跟風格 3 同一套素材，改成深色邊線
 //   風格 5：直接用 Codex 畫的風格 3 概念圖當整張地面（邊線、樹、路燈都是原圖畫的）
 //   風格 6：原版地圖降低飽和度、各區顏色變柔和、樹的比例統一
+//   風格 8：風格 7＋使用者自己畫的 8 個地標建築（台北車站、總統府、中正紀念堂、龍山寺、紅樓、剝皮寮、霞海城隍廟、101）
 //   風格 7：風格 6＋一套新畫的樹（8 種、深灰外框、像素大小一致）
 // 新風格的圖放在 assets/style2/、assets/style3/，檔名和原本的一樣；STYLE_FILES 沒列到的圖就照用原本的。
 // =====================================================================
 const STYLE = (() => {
-  try { const v = Number(new URLSearchParams(window.location.search).get('style')); return [2, 3, 4, 5, 6, 7].includes(v) ? v : 1; } catch (e) { return 1; }
+  try { const v = Number(new URLSearchParams(window.location.search).get('style')); return [2, 3, 4, 5, 6, 7, 8].includes(v) ? v : 1; } catch (e) { return 1; }
 })();
 
 // 地面素材（風格 2、3 都有新圖）
@@ -32,12 +33,19 @@ const STYLE_FILES = {
   5: new Set(GROUND_FILES),
   6: new Set([...GROUND_FILES, 'assets/ground/fountain.png']),
   7: new Set([...GROUND_FILES, 'assets/ground/fountain.png']),
+  8: new Set([...GROUND_FILES, 'assets/ground/fountain.png']),
 };
+// 風格 8：使用者自己畫的地標建築（assets/style8/buildings/，檔名跟原本一樣）
+const STYLE8_BUILDINGS = ['station', 'presidential', 'cks', 'longshan', 'redhouse', 'bopiliao', 'xiahai', 'taipei101'];
 // 每個風格的圖放在哪個資料夾（風格 4 共用風格 3 的圖）
-const STYLE_DIR = { 2: 'style2', 3: 'style3', 4: 'style3', 5: 'style3', 6: 'style6', 7: 'style6' };
+const STYLE_DIR = { 2: 'style2', 3: 'style3', 4: 'style3', 5: 'style3', 6: 'style6', 7: 'style6', 8: 'style6' };
 
 // 圖片路徑：用新風格而且有新圖，就換成 assets/style2/、assets/style3/ 裡的
 function stylePath(path) {
+  if (STYLE === 8) {
+    const m = path.match(/^assets\/buildings\/(\w+)\.png$/);
+    if (m && STYLE8_BUILDINGS.includes(m[1])) return `assets/style8/buildings/${m[1]}.png`;
+  }
   return STYLE > 1 && STYLE_FILES[STYLE].has(path) ? path.replace('assets/', `assets/${STYLE_DIR[STYLE]}/`) : path;
 }
 
@@ -127,4 +135,6 @@ MAP_STYLES[7] = {
     ['bld_tree_cypress', 'assets/style7/trees/tree_cypress.png', 1.5], // 落羽松
   ],
 };
+// 風格 8：風格 7＋使用者畫的 8 個地標
+MAP_STYLES[8] = { ...MAP_STYLES[7] };
 const MAP_STYLE = MAP_STYLES[STYLE];
