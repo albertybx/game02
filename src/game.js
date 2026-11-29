@@ -475,8 +475,9 @@ class GameScene extends Phaser.Scene {
       this.diamondLine(g, x, y, ISO_W - 8, ISO_H - 4, 3, UNOWNED_COLOR);
 
       // 建築：里長辦公處固定；空地上的建築看蓋到哪個階段（refreshTile 換圖）
-      const bld = this.add.image(x, y + ISO_H / 2 - 2 - (t.type === 'chief' ? 10 : 0), 'bld_chief').setOrigin(0.5, 1).setDepth(y + 20);
-      if (t.type === 'chief') bld.setScale((ISO_W - 34) / bld.width);
+      const full = MAP_STYLE.fullTileBuildings;
+      const bld = this.add.image(x, y + ISO_H / 2 - 2 - (t.type === 'chief' && !full ? 10 : 0), 'bld_chief').setOrigin(0.5, 1).setDepth(y + 20);
+      if (t.type === 'chief') bld.setScale((full ? ISO_W - 6 : ISO_W - 34) / bld.width);
       this.lotBuildings[i] = bld;
       const hit = this.add.zone(x, y - 20, ISO_W - 20, ISO_H + 40).setDepth(y + 19);
 
@@ -567,7 +568,7 @@ class GameScene extends Phaser.Scene {
     const key = st.level === 0 ? null : st.level === 1 ? 'site' : st.level === 2 ? 'office' : st.landmark;
     if (!key || !this.textures.exists(`bld_${key}`)) { bld.setVisible(false); return; }
     bld.setTexture(`bld_${key}`).setVisible(true);
-    bld.setScale((st.level === 3 ? ISO_W - 6 : ISO_W - 22) / bld.width);
+    bld.setScale((st.level === 3 || MAP_STYLE.fullTileBuildings ? ISO_W - 6 : ISO_W - 22) / bld.width);
   }
 
   refreshTile(i) {
