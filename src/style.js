@@ -36,7 +36,8 @@ const STYLE_FILES = {
   8: new Set([...GROUND_FILES, 'assets/ground/fountain.png']),
 };
 // 風格 8：使用者自己畫的地標建築（assets/style8/buildings/，檔名跟原本一樣）
-const STYLE8_BUILDINGS = ['station', 'presidential', 'cks', 'longshan', 'redhouse', 'bopiliao', 'xiahai', 'taipei101'];
+const STYLE8_BUILDINGS = ['station', 'presidential', 'cks', 'longshan', 'redhouse', 'bopiliao', 'xiahai', 'taipei101',
+  'chief', 'office', 'site']; // 里長格＝地方勢力、蓋到第 2 階段＝服務處、第 1 階段（原本的工地）＝平面停車場
 // 每個風格的圖放在哪個資料夾（風格 4 共用風格 3 的圖）
 const STYLE_DIR = { 2: 'style2', 3: 'style3', 4: 'style3', 5: 'style3', 6: 'style6', 7: 'style6', 8: 'style6' };
 
@@ -136,5 +137,5 @@ MAP_STYLES[7] = {
   ],
 };
 // 風格 8：風格 7＋使用者畫的 8 個地標
-MAP_STYLES[8] = { ...MAP_STYLES[7] };
+MAP_STYLES[8] = { ...MAP_STYLES[7], fullTileBuildings: true }; // 里長、停車場、服務處的圖都有整塊地基，放大到跟地標一樣鋪滿一格
 const MAP_STYLE = MAP_STYLES[STYLE];
