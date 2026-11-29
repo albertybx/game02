@@ -579,7 +579,8 @@ class GameScene extends Phaser.Scene {
   anchorBuilding(bld, key) {
     const a = MAP_STYLE.buildingAnchors && MAP_STYLE.buildingAnchors[key];
     if (a === undefined) return;
-    bld.setOrigin(0.5, a).setPosition(bld.lotX, bld.lotY).setScale(ISO_W / 256);
+    const sq = (MAP_STYLE.buildingSquash && MAP_STYLE.buildingSquash[key]) || 1;
+    bld.setOrigin(0.5, a).setPosition(bld.lotX, bld.lotY).setScale(ISO_W / 256, (ISO_W / 256) * sq);
   }
 
   refreshTile(i) {
