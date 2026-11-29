@@ -140,11 +140,13 @@ MAP_STYLES[7] = {
 // 風格 8 的建築圖：底座菱形左右兩個角在圖片高度的哪裡（0＝最上、1＝最下）。
 // 放到地圖上時，用這一排對齊地磚的左右兩個角（不用圖片最底下對齊，因為底座下面還有一段地基側面）
 const STYLE8_ANCHORS = {
-  bopiliao: 0.569, chief: 0.62, cks: 0.595, longshan: 0.607, office: 0.621, presidential: 0.613,
-  redhouse: 0.582, site: 0.479, station: 0.616, taipei101: 0.758, xiahai: 0.559,
+  bopiliao: 0.569, chief: 0.62, cks: 0.595, longshan: 0.607, office: 0.621, presidential: 0.627,
+  redhouse: 0.582, site: 0.479, station: 0.631, taipei101: 0.758, xiahai: 0.559,
 };
-// 底座上下壓扁成剛好 2:1（量出來里長豪宅的底座是 1.73:1 → 高度乘 0.865）
-const STYLE8_SQUASH = { chief: 0.865 };
-// 先只試里長豪宅一張，使用者確認後再套到其他張
-MAP_STYLES[8] = { ...MAP_STYLES[7], fullTileBuildings: true, buildingAnchors: { chief: STYLE8_ANCHORS.chief }, buildingSquash: STYLE8_SQUASH }; // 里長、停車場、服務處的圖都有整塊地基，放大到跟地標一樣鋪滿一格
+// 底座上下壓扁成剛好 2:1（每張量出底座的寬高比，例如里長豪宅 1.73:1 → 高度乘 0.865）
+const STYLE8_SQUASH = {
+  bopiliao: 0.928, chief: 0.865, cks: 0.853, longshan: 0.889, office: 0.842, presidential: 0.865,
+  redhouse: 0.744, site: 0.842, station: 0.877, taipei101: 0.853, xiahai: 0.853,
+};
+MAP_STYLES[8] = { ...MAP_STYLES[7], fullTileBuildings: true, buildingAnchors: STYLE8_ANCHORS, buildingSquash: STYLE8_SQUASH }; // 里長、停車場、服務處的圖都有整塊地基，放大到跟地標一樣鋪滿一格
 const MAP_STYLE = MAP_STYLES[STYLE];
