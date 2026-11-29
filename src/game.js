@@ -478,6 +478,8 @@ class GameScene extends Phaser.Scene {
       const full = MAP_STYLE.fullTileBuildings;
       const bld = this.add.image(x, y + ISO_H / 2 - 2 - (t.type === 'chief' && !full ? 10 : 0), 'bld_chief').setOrigin(0.5, 1).setDepth(y + 20);
       if (t.type === 'chief') bld.setScale((full ? ISO_W - 6 : ISO_W - 34) / bld.width);
+      bld.lotX = x; bld.lotY = y;
+      if (t.type === 'chief') this.anchorBuilding(bld, 'chief');
       this.lotBuildings[i] = bld;
       const hit = this.add.zone(x, y - 20, ISO_W - 20, ISO_H + 40).setDepth(y + 19);
 
@@ -569,6 +571,15 @@ class GameScene extends Phaser.Scene {
     if (!key || !this.textures.exists(`bld_${key}`)) { bld.setVisible(false); return; }
     bld.setTexture(`bld_${key}`).setVisible(true);
     bld.setScale((st.level === 3 || MAP_STYLE.fullTileBuildings ? ISO_W - 6 : ISO_W - 22) / bld.width);
+    bld.setOrigin(0.5, 1).setPosition(bld.lotX, bld.lotY + ISO_H / 2 - 2);
+    this.anchorBuilding(bld, key);
+  }
+
+  // 有記錄底座位置的建築圖（風格 8）：底座左右兩個角剛好對齊地磚的左右兩個角
+  anchorBuilding(bld, key) {
+    const a = MAP_STYLE.buildingAnchors && MAP_STYLE.buildingAnchors[key];
+    if (a === undefined) return;
+    bld.setOrigin(0.5, a).setPosition(bld.lotX, bld.lotY).setScale(ISO_W / 256);
   }
 
   refreshTile(i) {
