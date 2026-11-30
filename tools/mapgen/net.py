@@ -2,6 +2,26 @@ import json, collections
 from PIL import Image, ImageDraw, ImageFont
 S='/tmp/claude-0/-home-user-game02/7485ad38-a617-5993-b9e6-778895c89475/scratchpad'
 cells={(c,r):v for c,r,v in json.load(open('cells1600.json'))}
+# 萬華往左（畫面左邊＝ r 變大、c 變小）擴大，讓路線可以分開
+for c in range(20,27):
+    for r in range(22,27):
+        if (c,r) not in cells and (c-r)>=-6: cells[(c,r)]='萬華區'
+for c in range(19,22):
+    for r in range(18,22):
+        if (c,r) not in cells: cells[(c,r)]='萬華區' if r>=21 else '大同區'
+# 補洞：從外面灌水，灌不到又不是陸地的格子 → 補成旁邊的區
+cs=[c for c,r in cells]; rs=[r for c,r in cells]
+c0,c1,r0,r1=min(cs)-1,max(cs)+1,min(rs)-1,max(rs)+1
+out=set(); st=[(c0,r0)]
+while st:
+    c,r=st.pop()
+    if c<c0 or c>c1 or r<r0 or r>r1 or (c,r) in out or (c,r) in cells: continue
+    out.add((c,r)); st+= [(c+1,r),(c-1,r),(c,r+1),(c,r-1)]
+for c in range(c0,c1+1):
+    for r in range(r0,r1+1):
+        if (c,r) not in cells and (c,r) not in out:
+            nb=[cells[q] for q in [(c+1,r),(c-1,r),(c,r+1),(c,r-1)] if q in cells]
+            cells[(c,r)]=nb[0] if nb else '中正區'
 def L(a,b,cfirst=True):
     out=[]; c,r=a
     seq=[('c',b[0]),('r',b[1])] if cfirst else [('r',b[1]),('c',b[0])]
@@ -17,7 +37,7 @@ def chain(pts,flags):
     return p+[pts[-1]]
 # 外圈：中正 → 萬華 → 大同 → 中山(路口A) → 士林 → 北投 → 士林東 → 內湖 → 南港 → 信義(路口B) → 文山 → 大安 → 中正
 A=(19,12); B=(31,16)
-outer1=chain([(26,21),(25,23),(24,23),(24,19),(20,19),(20,15),(19,15),A],[True,True,False,True,False,True,False])
+outer1=chain([(26,21),(26,24),(21,24),(21,18),(20,18),(20,15),(19,15),A],[False,True,False,True,False,True,False])
 outer2=chain([A,(16,12),(16,6),(11,6),(11,-2),(14,-2),(14,1),(17,1),(17,6),(22,6),(22,4),(27,4),(27,10),(31,10),B],[True,False,True,False,True,False,True,False,True,False,True,False,True,False])
 outer3=chain([B,(31,19),(36,19),(36,24),(31,24),(31,21),(26,21)],[False,True,False,True,False,True])
 # 市中心捷徑：中山(A) → 松山 → 信義(B)
@@ -25,6 +45,10 @@ short=chain([A,(23,12),(23,14),(28,14),(28,16),B],[True,False,True,False,True])
 segs={'外圈 中正→中山':outer1,'外圈 中山→北投→內湖→信義':outer2,'外圈 信義→文山→大安→中正':outer3,'市中心捷徑 中山→松山→信義':short}
 for k,v in segs.items(): print(k,len(v)-1,'格', 'offland',sum(p not in cells for p in v))
 allp=outer1+outer2[1:]+outer3[1:]
+import itertools
+P=allp
+bad=[(P[i],P[j]) for i in range(len(P)) for j in range(i+4,len(P)) if abs(P[i][0]-P[j][0])+abs(P[i][1]-P[j][1])<=2 and not (i<3 and j>len(P)-4)]
+print('太靠近的地方',bad[:10])
 print('外圈總長',len(set(allp)),'重複',len(allp)-len(set(allp)),'捷徑走法總長',len(set(outer1+short[1:]+outer3[1:])))
 json.dump({k:v for k,v in segs.items()},open('net.json','w'))
 # 畫
