@@ -57,6 +57,15 @@ while pq:
 keelung = [east]
 while keelung[-1] != west: keelung.append(back[keelung[-1]])
 keelung = set(keelung)
+# 使用者指定（2026-11-30）：大直橋（成功橋）以東的河道往上移，改成畫面上比較水平的走向
+# （每往右一格就往上一格，畫面上看起來是水平的），一路流到內湖東邊的海岸
+keelung = {p for p in keelung if not (p[0] >= 22 and p[1] == 8)}
+c, r = 22, 8
+while (c, r) in cells:
+    keelung.add((c, r))
+    if (c + 1, r) not in cells: break
+    keelung.add((c + 1, r))
+    c, r = c + 1, r - 1
 bridges = sorted(keelung & road, key=lambda p: idx[p])
 keelung -= road          # 路經過的地方是橋（一般路格），其他是河水
 # 淡水河：萬華、大同、士林、北投西邊（畫面左邊）外面的兩排水
