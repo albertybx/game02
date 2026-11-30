@@ -1,0 +1,49 @@
+import json, collections
+from PIL import Image, ImageDraw, ImageFont
+S='/tmp/claude-0/-home-user-game02/7485ad38-a617-5993-b9e6-778895c89475/scratchpad'
+cells={(c,r):v for c,r,v in json.load(open('cells1600.json'))}
+def L(a,b,cfirst=True):
+    out=[]; c,r=a
+    seq=[('c',b[0]),('r',b[1])] if cfirst else [('r',b[1]),('c',b[0])]
+    for ax,t in seq:
+        while (c if ax=='c' else r)!=t:
+            out.append((c,r))
+            if ax=='c': c+=1 if t>c else -1
+            else: r+=1 if t>r else -1
+    return out
+def chain(pts,flags):
+    p=[]
+    for i in range(len(pts)-1): p+=L(pts[i],pts[i+1],flags[i])
+    return p+[pts[-1]]
+# 外圈：中正 → 萬華 → 大同 → 中山(路口A) → 士林 → 北投 → 士林東 → 內湖 → 南港 → 信義(路口B) → 文山 → 大安 → 中正
+A=(19,12); B=(31,16)
+outer1=chain([(26,21),(25,23),(24,23),(24,19),(20,19),(20,15),(19,15),A],[True,True,False,True,False,True,False])
+outer2=chain([A,(16,12),(16,6),(11,6),(11,-2),(14,-2),(14,1),(17,1),(17,6),(22,6),(22,4),(27,4),(27,10),(31,10),B],[True,False,True,False,True,False,True,False,True,False,True,False,True,False])
+outer3=chain([B,(31,19),(36,19),(36,24),(31,24),(31,21),(26,21)],[False,True,False,True,False,True])
+# 市中心捷徑：中山(A) → 松山 → 信義(B)
+short=chain([A,(23,12),(23,14),(28,14),(28,16),B],[True,False,True,False,True])
+segs={'外圈 中正→中山':outer1,'外圈 中山→北投→內湖→信義':outer2,'外圈 信義→文山→大安→中正':outer3,'市中心捷徑 中山→松山→信義':short}
+for k,v in segs.items(): print(k,len(v)-1,'格', 'offland',sum(p not in cells for p in v))
+allp=outer1+outer2[1:]+outer3[1:]
+print('外圈總長',len(set(allp)),'重複',len(allp)-len(set(allp)),'捷徑走法總長',len(set(outer1+short[1:]+outer3[1:])))
+json.dump({k:v for k,v in segs.items()},open('net.json','w'))
+# 畫
+COL={'中正區':(141,198,63),'萬華區':(90,140,60),'大同區':(247,148,29),'中山區':(247,204,29),'士林區':(245,190,145),'北投區':(237,148,113),'內湖區':(197,240,90),'松山區':(240,230,90),'南港區':(70,120,170),'信義區':(125,167,216),'文山區':(60,90,150),'大安區':(172,211,115)}
+f=ImageFont.truetype(S+'/cubic.ttf',26); fs=ImageFont.truetype(S+'/cubic.ttf',20)
+xs=[(c-r)*32 for c,r in cells]; ys=[(c+r)*16 for c,r in cells]; ox=-min(xs)+60; oy=-min(ys)+60
+im=Image.new('RGB',(max(xs)-min(xs)+120,max(ys)-min(ys)+120),(90,150,200)); d=ImageDraw.Draw(im)
+def dia(c,r,fill):
+    x=(c-r)*32+ox; y=(c+r)*16+oy; d.polygon([(x,y-16),(x+32,y),(x,y+16),(x-32,y)],fill=fill)
+for (c,r),v in sorted(cells.items(),key=lambda t:sum(t[0])): dia(c,r,COL[v])
+for p in set(outer1+outer2+outer3): dia(*p,(70,70,80))
+for p in set(short): dia(*p,(150,60,60))
+for p in [A,B]: dia(*p,(255,230,0))
+start=(26,21); dia(*start,(255,255,255))
+acc=collections.defaultdict(list)
+for (c,r),v in cells.items(): acc[v].append(((c-r)*32+ox,(c+r)*16+oy))
+for v,pts in acc.items():
+    mx=sum(p[0] for p in pts)/len(pts); my=sum(p[1] for p in pts)/len(pts)
+    d.text((mx,my),v[:-1],fill=(20,20,20),font=f,anchor='mm',stroke_width=3,stroke_fill=(255,255,255))
+for p,t in [(A,'路口A'),(B,'路口B'),(start,'起點')]:
+    x=(p[0]-p[1])*32+ox; y=(p[0]+p[1])*16+oy; d.text((x,y-30),t,fill=(0,0,0),font=fs,anchor='mm',stroke_width=3,stroke_fill=(255,255,0))
+im.save(S+'/net_draft.png'); print(im.size)
