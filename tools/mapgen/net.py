@@ -46,9 +46,9 @@ import os
 if os.environ.get('BAL'):
     bw=json.load(open(os.environ['BAL']))
     st=(26,21)
-    outer1=chain([st]+[tuple(p) for p in bw['w1']]+[A],[False,True,False,True,False,True,False])
-    outer2=chain([A]+[tuple(p) for p in bw['w2']]+[B],[True,False]*7)
-    outer3=chain([B]+[tuple(p) for p in bw['w3']]+[st],[False,True,False,True,False,True])
+    outer1=chain([st]+[tuple(p) for p in bw['w1']]+[A],bw.get('f1',[False,True,False,True,False,True,False]))
+    outer2=chain([A]+[tuple(p) for p in bw['w2']]+[B],bw.get('f2',[True,False]*7))
+    outer3=chain([B]+[tuple(p) for p in bw['w3']]+[st],bw.get('f3',[False,True,False,True,False,True]))
 segs={'外圈 中正→中山':outer1,'外圈 中山→北投→內湖→信義':outer2,'外圈 信義→文山→大安→中正':outer3,'市中心捷徑 中山→松山→信義':short}
 for k,v in segs.items(): print(k,len(v)-1,'格', 'offland',sum(p not in cells for p in v))
 allp=outer1+outer2[1:]+outer3[1:]
