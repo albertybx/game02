@@ -42,6 +42,13 @@ outer2=chain([A,(16,12),(16,6),(11,6),(11,-2),(14,-2),(14,1),(17,1),(17,6),(22,6
 outer3=chain([B,(31,19),(36,19),(36,24),(31,24),(31,21),(26,21)],[False,True,False,True,False,True])
 # 市中心捷徑：中山(A) → 松山 → 信義(B)
 short=chain([A,(23,12),(23,14),(28,14),(28,16),B],[True,False,True,False,True])
+import os
+if os.environ.get('BAL'):
+    bw=json.load(open(os.environ['BAL']))
+    st=(26,21)
+    outer1=chain([st]+[tuple(p) for p in bw['w1']]+[A],[False,True,False,True,False,True,False])
+    outer2=chain([A]+[tuple(p) for p in bw['w2']]+[B],[True,False]*7)
+    outer3=chain([B]+[tuple(p) for p in bw['w3']]+[st],[False,True,False,True,False,True])
 segs={'外圈 中正→中山':outer1,'外圈 中山→北投→內湖→信義':outer2,'外圈 信義→文山→大安→中正':outer3,'市中心捷徑 中山→松山→信義':short}
 for k,v in segs.items(): print(k,len(v)-1,'格', 'offland',sum(p not in cells for p in v))
 allp=outer1+outer2[1:]+outer3[1:]
@@ -71,3 +78,14 @@ for v,pts in acc.items():
 for p,t in [(A,'路口A'),(B,'路口B'),(start,'起點')]:
     x=(p[0]-p[1])*32+ox; y=(p[0]+p[1])*16+oy; d.text((x,y-30),t,fill=(0,0,0),font=fs,anchor='mm',stroke_width=3,stroke_fill=(255,255,0))
 im.save(S+'/net_draft.png'); print(im.size)
+
+def count(segs_list):
+    seen=set(); ct=collections.Counter()
+    for seg in segs_list:
+        for p in seg:
+            if p in seen: continue
+            seen.add(p); ct[cells.get(p,'?')]+=1
+    return ct
+co=count([outer1,outer2,outer3]); cs=count([short])
+print('外圈每區格數', {k[:-1]:co[k] for k in ['中正區','萬華區','大同區','中山區','士林區','北投區','內湖區','松山區','南港區','信義區','文山區','大安區']})
+print('捷徑每區格數', {k[:-1]:v for k,v in cs.items()})
