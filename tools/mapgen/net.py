@@ -49,7 +49,9 @@ if os.environ.get('BAL'):
     outer1=chain([st]+[tuple(p) for p in bw['w1']]+[A],bw.get('f1',[False,True,False,True,False,True,False]))
     outer2=chain([A]+[tuple(p) for p in bw['w2']]+[B],bw.get('f2',[True,False]*7))
     outer3=chain([B]+[tuple(p) for p in bw['w3']]+[st],bw.get('f3',[False,True,False,True,False,True]))
-segs={'外圈 中正→中山':outer1,'外圈 中山→北投→內湖→信義':outer2,'外圈 信義→文山→大安→中正':outer3,'市中心捷徑 中山→松山→信義':short}
+C=(34,20); Dj=(32,24)
+short2=chain([C,(34,22),(32,22),Dj],[False,True,False])
+segs={'信義—大安捷徑':short2,'外圈 中正→中山':outer1,'外圈 中山→北投→內湖→信義':outer2,'外圈 信義→文山→大安→中正':outer3,'市中心捷徑 中山→松山→信義':short}
 for k,v in segs.items(): print(k,len(v)-1,'格', 'offland',sum(p not in cells for p in v))
 allp=outer1+outer2[1:]+outer3[1:]
 import itertools
@@ -68,14 +70,15 @@ def dia(c,r,fill):
 for (c,r),v in sorted(cells.items(),key=lambda t:sum(t[0])): dia(c,r,COL[v])
 for p in set(outer1+outer2+outer3): dia(*p,(70,70,80))
 for p in set(short): dia(*p,(150,60,60))
-for p in [A,B]: dia(*p,(255,230,0))
+for p in set(short2): dia(*p,(150,60,60))
+for p in [A,B,C,Dj]: dia(*p,(255,230,0))
 start=(26,21); dia(*start,(255,255,255))
 acc=collections.defaultdict(list)
 for (c,r),v in cells.items(): acc[v].append(((c-r)*32+ox,(c+r)*16+oy))
 for v,pts in acc.items():
     mx=sum(p[0] for p in pts)/len(pts); my=sum(p[1] for p in pts)/len(pts)
     d.text((mx,my),v[:-1],fill=(20,20,20),font=f,anchor='mm',stroke_width=3,stroke_fill=(255,255,255))
-for p,t in [(A,'路口A'),(B,'路口B'),(start,'起點')]:
+for p,t in [(A,'路口A'),(B,'路口B'),(C,'路口C'),(Dj,'路口D'),(start,'起點')]:
     x=(p[0]-p[1])*32+ox; y=(p[0]+p[1])*16+oy; d.text((x,y-30),t,fill=(0,0,0),font=fs,anchor='mm',stroke_width=3,stroke_fill=(255,255,0))
 im.save(S+'/net_draft.png'); print(im.size)
 
