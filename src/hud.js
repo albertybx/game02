@@ -516,13 +516,13 @@ class HudScene extends Phaser.Scene {
     const diceBox = this.add.rectangle(diceX, midY, 120, 104, 0x29366f).setStrokeStyle(4, 0x000000);
     this.diceX = diceX;
     this.diceY = midY - 8;
-    this.dice = [this.add.image(diceX - 26, midY - 8, 'dice1').setScale(3.4), this.add.image(diceX + 26, midY - 8, 'dice1').setScale(3.4)];
+    this.dice = [0, 1, 2].map(() => this.add.image(diceX, midY - 8, 'dice1').setScale(3.4));
     this.diceLabel = this.add.text(diceX, midY + 38, '', { fontFamily: FONT, fontSize: '16px', color: '#fff1e8' }).setOrigin(0.5);
-    // 點骰子：切換擲 1 顆或 2 顆（會記住）
+    // 點骰子：切換擲 1、2、3 顆（會記住）
     diceBox.setInteractive({ useHandCursor: true });
     diceBox.on('pointerup', () => {
       if (this.rolling) return;
-      GAME_RULES.dice = GAME_RULES.dice === 1 ? 2 : 1;
+      GAME_RULES.dice = GAME_RULES.dice % 3 + 1;
       try { localStorage.setItem('tm_dice', String(GAME_RULES.dice)); } catch (e) { /* 不能存就算了 */ }
       Sfx.click();
       this.layoutDice();
@@ -544,10 +544,11 @@ class HudScene extends Phaser.Scene {
     this.showEvent(text, this.boxOn > 0);
   }
 
+  // 1 顆置中；2 顆左右各一；3 顆縮小一點排一排
   layoutDice(n = GAME_RULES.dice, cpu = false) {
-    const two = n === 2;
-    this.dice[0].setX(two ? this.diceX - 26 : this.diceX);
-    this.dice[1].setVisible(two);
+    const gap = n === 3 ? 36 : 52;
+    this.diceScale = n === 3 ? 2.6 : 3.4;
+    this.dice.forEach((d, k) => d.setVisible(k < n).setScale(this.diceScale).setX(this.diceX + (k - (n - 1) / 2) * gap));
     this.diceLabel.setText(cpu ? `電腦擲 ${n} 顆` : `${n} 顆・點我換`);
   }
 
@@ -571,7 +572,7 @@ class HudScene extends Phaser.Scene {
     const faces = this.dice.map(() => Phaser.Math.Between(1, 6));
     this.dice.forEach((d, k) => d.setTexture(`dice${faces[k]}`).setAngle(0).setVisible(k < n));
     Sfx.beep(880, 0.08);
-    await new Promise((res) => this.tweens.add({ targets: this.dice, scale: 4.2, duration: 100, yoyo: true, onComplete: res }));
+    await new Promise((res) => this.tweens.add({ targets: this.dice, scale: this.diceScale * 1.25, duration: 100, yoyo: true, onComplete: res }));
     this.rolling = false;
     return faces.slice(0, n).reduce((a, b) => a + b, 0);
   }
