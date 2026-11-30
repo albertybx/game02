@@ -24,7 +24,7 @@ for c in range(c0,c1+1):
             cells[(c,r)]=nb[0] if nb else '中正區'
 # 中正區往左（萬華那邊）多填幾格：萬華北半部改成中正
 for (c,r),v in list(cells.items()):
-    if v=='萬華區' and (r<=22 or (c>=24 and r<=23)): cells[(c,r)]='中正區'
+    if v=='萬華區' and (r<=22 or (c>=24 and r<=23)) and c>=22: cells[(c,r)]='中正區'  # 道路左邊（c<22，靠大同那側）維持萬華
 def L(a,b,cfirst=True):
     out=[]; c,r=a
     seq=[('c',b[0]),('r',b[1])] if cfirst else [('r',b[1]),('c',b[0])]
