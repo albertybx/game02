@@ -1,0 +1,173 @@
+# 新地圖（真實台北＋岔路）：把草圖排成正式的格子資料
+# 用法：cd tools/mapgen && python3 build_map.py
+# 讀 net.py（BAL=b2_1.json 的路線）→ 輸出 new_map.json 和預覽圖 new_map_preview.png
+# 規則依據：docs/新地圖-規則決定.md
+import json, os, collections, subprocess
+os.environ['BAL'] = 'b2_1.json'
+HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
+src = open('net.py').read().split('# 畫')[0]   # 只要地形和路線，不要畫圖
+g = {}; exec(src, g)
+cells = g['cells']; A, B, C, D = g['A'], g['B'], g['C'], g['Dj']
+outer = g['outer1'] + g['outer2'][1:] + g['outer3'][1:-1]       # 108 格，0＝原起點
+short1 = g['short'][1:-1]                                          # A→B 捷徑中間 15 格（中山→松山→信義）
+short2 = g['short2'][1:-1]                                         # C→D 捷徑中間 5 格（信義→大安）
+assert len(outer) == 108 and len(set(outer)) == 108
+pos = outer + short1 + short2
+idx = {p: i for i, p in enumerate(pos)}
+assert len(idx) == len(pos), '路線有重疊'
+N = len(pos)
+jx = {'A': idx[A], 'B': idx[B], 'C': idx[C], 'D': idx[D]}
+
+# ---------- 河 ----------
+road = set(pos)
+NORTH = {'北投區', '士林區', '內湖區'}
+SOUTH = {'大同區', '中山區', '松山區', '南港區'}
+nb4 = lambda c, r: [(c+1, r), (c-1, r), (c, r+1), (c, r-1)]
+# 基隆河：從西邊（士林、大同之間的海岸）流到東邊（內湖、南港之間的海岸），
+# 找一條「盡量貼著南北區界、盡量少穿過道路」的一格寬水道。穿過道路的地方就是橋。
+import heapq
+def near_border(p):
+    v = cells.get(p)
+    grp = NORTH if v in NORTH else SOUTH if v in SOUTH else None
+    if grp is None: return 9
+    other = SOUTH if grp is NORTH else NORTH
+    best = 9
+    for dc in range(-2, 3):
+        for dr in range(-2, 3):
+            if cells.get((p[0]+dc, p[1]+dr)) in other: best = min(best, abs(dc)+abs(dr))
+    return best
+def cost(p):
+    if p not in cells or cells[p] not in NORTH | SOUTH: return None
+    k = 1 + {1: 0, 2: 1}.get(near_border(p), 6)
+    if p in road: k += 60
+    if any(q in road for q in nb4(*p)) and p not in road: k += 1   # 少貼著路
+    return k
+coast = lambda p: any(q not in cells for q in nb4(*p))
+band = [p for p in cells if cells[p] in NORTH | SOUTH and near_border(p) <= 1 and coast(p)]
+west = min(band, key=lambda p: p[0] - p[1]); east = max(band, key=lambda p: p[0] - p[1])
+dist0 = {west: 0}; back = {}; pq = [(0, west)]
+while pq:
+    dd, p = heapq.heappop(pq)
+    if p == east: break
+    if dd > dist0[p]: continue
+    for q in nb4(*p):
+        k = cost(q)
+        if k is None: continue
+        if dd + k < dist0.get(q, 1e9): dist0[q] = dd + k; back[q] = p; heapq.heappush(pq, (dd + k, q))
+keelung = [east]
+while keelung[-1] != west: keelung.append(back[keelung[-1]])
+keelung = set(keelung)
+bridges = sorted(keelung & road, key=lambda p: idx[p])
+keelung -= road          # 路經過的地方是橋（一般路格），其他是河水
+# 淡水河：萬華、大同、士林、北投西邊（畫面左邊）外面的兩排水
+WEST = {'萬華區', '大同區', '士林區', '北投區'}
+tamsui = set()
+for (c, r), v in cells.items():
+    if v in WEST:
+        for k in (1, 2):
+            for q in [(c - k, r), (c, r + k), (c - 1, r + 1)]:   # 畫面左邊（col 變小或 row 變大）
+                if q not in cells: tamsui.add(q)
+tamsui -= road
+
+# ---------- 每格的區 ----------
+dist = [cells[p] for p in pos]
+loop = ['outer'] * 108 + ['short1'] * len(short1) + ['short2'] * len(short2)
+
+# ---------- 下一格（順向）／上一格（逆向）----------
+nxt = [[] for _ in range(N)]; prv = [[] for _ in range(N)]
+def link(a, b): nxt[a].append(b); prv[b].append(a)
+for i in range(108): link(i, (i + 1) % 108)
+def chain(ids, s, e):
+    seq = [s] + ids + [e]
+    for a, b in zip(seq, seq[1:]): link(a, b)
+chain([idx[p] for p in short1], jx['A'], jx['B'])
+chain([idx[p] for p in short2], jx['C'], jx['D'])
+# 第一個是預設方向（外圈繼續外圈）
+
+# ---------- 格子種類 ----------
+typ = [None] * N
+typ[0] = 'road'                       # 原起點：一般格
+for p in bridges: typ[idx[p]] = 'road'  # 橋：一般格
+JUNC = set(jx.values())
+for d, j in zip(['chance', 'fate', 'chance', 'fate'], ['A', 'B', 'C', 'D']): typ[jx[j]] = d
+
+def far_pick(cands, k, fixed=()):
+    """在 cands 裡挑 k 個，彼此（和 fixed）在路線上盡量離遠一點"""
+    order = {i: n for n, i in enumerate(cands)}
+    best = None
+    import itertools
+    for comb in itertools.combinations(cands, k):
+        sel = sorted(list(comb) + list(fixed), key=lambda i: order.get(i, -1))
+        gaps = [abs(order.get(b, 0) - order.get(a, 0)) for a, b in zip(sel, sel[1:])] or [99]
+        sc = (min(gaps), -abs(order[comb[0]] - 1))
+        if best is None or sc > best[0]: best = (sc, comb)
+    return list(best[1])
+
+# 每區 3 塊空地＋1 位里長，平均分散在那一區的路上
+for d in sorted(set(dist)):
+    if d == '松山區': continue
+    ids = [i for i in range(N) if dist[i] == d and typ[i] is None and loop[i] == 'outer']
+    n = len(ids)
+    # 均勻取 4 格：第 1、3 格當里長以外……直接照位置等分
+    picks = [ids[round((k + 0.5) * n / 4 - 0.5)] for k in range(4)]
+    for k, i in enumerate(picks): typ[i] = 'chief' if k == 1 else 'property'
+# 松山：外圈 1 塊空地，捷徑上 2 塊空地＋里長（中間至少隔 1 格）
+so = [i for i in range(108) if dist[i] == '松山區']
+typ[so[0]] = 'property'
+ss = [i for i in range(108, N) if dist[i] == '松山區' and typ[i] is None]
+n = len(ss); picks = [ss[round((k + 0.5) * n / 3 - 0.5)] for k in range(3)]
+for k, i in enumerate(picks): typ[i] = 'chief' if k == 1 else 'property'
+
+# 其他格：捷運站 4、塞車 2、拖吊 2、招募站 12，剩下機會／命運輪流
+rest = [i for i in range(N) if typ[i] is None]
+def nearest_free(target, avoid=()):
+    cand = [i for i in rest if typ[i] is None and i not in JUNC and i < 108 and
+            all(abs(i - a) > 2 and abs(i - a) < 106 for a in JUNC) and i not in avoid]
+    return min(cand, key=lambda i: min(abs(i - target), 108 - abs(i - target)))
+specials = []
+for t, at in [('mrt', 14), ('mrt', 41), ('mrt', 68), ('mrt', 95),   # 大同、北投、南港、大安一帶
+              ('jam', 30), ('jam', 88), ('tow', 56), ('tow', 104)]:
+    i = nearest_free(at); typ[i] = t; specials.append(i)
+rest = [i for i in range(N) if typ[i] is None]
+for k, i in enumerate(rest[::max(1, len(rest) // 12)][:12]): typ[i] = 'talent'
+rest = [i for i in range(N) if typ[i] is None]
+for k, i in enumerate(rest): typ[i] = 'chance' if k % 2 == 0 else 'fate'
+# 英文挑戰（首頁勾選時）：取代 1 格機會、2 格命運，分散在三個方向
+quiz = []
+for at, want in [(30, 'chance'), (62, 'fate'), (96, 'fate')]:
+    c = [i for i in range(108) if typ[i] == want and i not in JUNC]
+    quiz.append(min(c, key=lambda i: abs(i - at)))
+
+# 出生位置：原起點附近錯開（避開路口）
+spawn = [0, 1, 107, 2]
+
+NAMES = {'road': '一般路', 'property': '空地', 'chief': '里長', 'chance': '機會', 'fate': '命運', 'talent': '戰將招募站',
+         'mrt': '捷運站', 'jam': '塞車', 'tow': '拖吊場'}
+tiles = []
+for i, p in enumerate(pos):
+    t = {'id': i, 'col': p[0], 'row': p[1], 'type': typ[i], 'district': dist[i], 'loop': loop[i],
+         'next': nxt[i], 'prev': prv[i]}
+    if p in bridges: t['bridge'] = '基隆河'
+    for k, v in jx.items():
+        if v == i: t['junction'] = k
+    if i in quiz: t['quizSlot'] = True
+    tiles.append(t)
+land = sorted([c, r, v] for (c, r), v in cells.items() if (c, r) not in keelung)
+out = {
+    'about': '新台北岔路地圖。col/row 是斜角地圖的格子座標（畫面 x=(col-row)*64, y=(col+row)*32）。'
+             'next＝順向的下一格、prev＝逆向的下一格；路口有兩個，第一個是預設（外圈繼續外圈）。'
+             'loop：outer 外圈 108 格（id 0～107 照順序）、short1 路口A→B 捷徑、short2 路口C→D 捷徑。'
+             'type 的 road 是一般路格（原起點、橋）。quizSlot＝勾選英文挑戰時換成英文挑戰的格子。'
+             'land＝陸地格子（含區），rivers＝河水格子（不能走）。',
+    'junctions': jx, 'spawn': spawn, 'tiles': tiles,
+    'rivers': {'基隆河': sorted(map(list, keelung)), '淡水河': sorted(map(list, tamsui))},
+    'land': land,
+}
+json.dump(out, open('new_map.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+cnt = collections.Counter(typ)
+print('總格數', N, dict(cnt))
+print('路口', jx, '橋', [idx[p] for p in bridges])
+per = collections.defaultdict(collections.Counter)
+for i in range(N): per[dist[i]][typ[i]] += 1
+for d, c in per.items(): print(d, dict(c))
+print('英文挑戰', quiz, '特殊', [(i, typ[i], dist[i]) for i in specials])
