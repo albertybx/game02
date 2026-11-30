@@ -34,7 +34,7 @@ class GameScene extends Phaser.Scene {
     this.quizOn = !!data.quiz;
     this.quizLevel = data.quizLevel || 'junior';
     applyTileOptions({ quiz: this.quizOn });
-    try { const d = Number(localStorage.getItem('tm_dice')); if (d === 1 || d === 2) GAME_RULES.dice = d; } catch (e) { /* 沒有就用預設 */ }
+    try { const d = Number(localStorage.getItem('tm_dice')); if (d >= 1 && d <= 3) GAME_RULES.dice = d; } catch (e) { /* 沒有就用預設 */ }
     QuizDeck.reset();
     this.round = 1;
     this.current = 0;
@@ -1229,7 +1229,6 @@ class GameScene extends Phaser.Scene {
     await this.wait(1800);
   }
 
-  // 電腦：看前面 12 格，比較擲 1 顆和 2 顆，哪個比較不會踩到對手的地盤
   // 電腦：停在第 j 格大概是好事（正）還是壞事（負）
   cpuTileValue(p, j) {
     const t = TILES[j];
@@ -1242,19 +1241,28 @@ class GameScene extends Phaser.Scene {
     return { chance: 40, fate: -30, tow: -GAME_RULES.towFine, jam: -80, talent: p.money >= 500 ? 30 : 0, quiz: 40, mrt: 0, go: 0 }[t.type] || 0;
   }
 
-  // 從 pos 往 dir 方向擲 1 顆、2 顆，平均會遇到多好（或多壞）的格子
+  // 電腦：從 pos 往 dir 方向擲 1、2、3 顆，平均會停在多好（或多壞）的格子
   cpuRollValue(p, pos, dir) {
     const at = (k) => this.cpuTileValue(p, this.stepTile(pos, k * dir));
-    let one = 0;
-    for (let k = 1; k <= 6; k++) one += at(k) / 6;
-    let two = 0;
-    for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) two += at(a + b) / 36;
-    return { one, two };
+    // 每種點數總和出現的機率：1 顆是 1/6，多顆就一顆一顆疊上去
+    let dist = { 0: 1 };
+    const out = [];
+    for (let n = 1; n <= 3; n++) {
+      const next = {};
+      for (const [s, pr] of Object.entries(dist)) for (let f = 1; f <= 6; f++) next[+s + f] = (next[+s + f] || 0) + pr / 6;
+      dist = next;
+      out.push(Object.entries(dist).reduce((v, [s, pr]) => v + at(+s) * pr, 0));
+    }
+    return { one: out[0], two: out[1], three: out[2], best: Math.max(...out) };
   }
 
+  // 電腦：看前面最多 18 格，選擲 1、2、3 顆裡最不會踩到對手地盤的（差不多時擲 2 顆）
   cpuDiceCount(p) {
-    const { one, two } = this.cpuRollValue(p, p.pos, p.dir);
-    return one > two ? 1 : 2;
+    const v = this.cpuRollValue(p, p.pos, p.dir);
+    let n = 2;
+    if (v.one > v.two + 1) n = 1;
+    if (v.three > Math.max(v.one, v.two) + 1) n = 3;
+    return n;
   }
 
   // ---------- 擲骰子前：造勢晚會、遠端派任務、辯論挑戰 ----------
@@ -1498,7 +1506,7 @@ class GameScene extends Phaser.Scene {
         this.hud.say(`${p.name} 來到捷運站！\n要搭捷運到${TILES[target].name}（另一站）嗎？下車後方向隨機`);
         let cpu = false;
         if (!p.human) {
-          const best = (pos, dir) => { const v = this.cpuRollValue(p, pos, dir); return Math.max(v.one, v.two); };
+          const best = (pos, dir) => this.cpuRollValue(p, pos, dir).best;
           cpu = (best(target, 1) + best(target, -1)) / 2 > best(i, p.dir) + 10;
         }
         const go = await this.hud.choose([
