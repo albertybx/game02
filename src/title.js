@@ -6,7 +6,7 @@ class TitleScene extends Phaser.Scene {
 
   init() {
     // 首頁的選項（會記住上次的選擇）
-    this.opts = { playerCount: 4, mode: 'cpu', rounds: 30, quiz: false, quizLevel: 'junior' };
+    this.opts = { playerCount: 4, mode: 'cpu', rounds: 30, quiz: false, quizLevel: 'junior', map: 'classic' };
     try { Object.assign(this.opts, JSON.parse(localStorage.getItem('options') || '{}')); } catch (e) { /* 讀不到就用預設 */ }
     if (!ROUND_OPTIONS.includes(this.opts.rounds)) this.opts.rounds = 30;
     this.opts.cast = normalizeCast(this.opts.cast);
@@ -67,7 +67,7 @@ class TitleScene extends Phaser.Scene {
       onClick: () => {
         try { localStorage.setItem('options', JSON.stringify(this.opts)); } catch (e) { /* 存不了沒關係 */ }
         track('game_start', {
-          rounds: this.opts.rounds, players: this.opts.playerCount, mode: this.opts.mode, quiz: this.opts.quiz ? 'yes' : 'no',
+          rounds: this.opts.rounds, players: this.opts.playerCount, mode: this.opts.mode, quiz: this.opts.quiz ? 'yes' : 'no', map: this.opts.map || 'classic',
           character: (castInfo(this.opts.cast[0]) || {}).name || '',
         });
         this.scene.start('game', { ...this.opts });
@@ -138,7 +138,9 @@ class TitleScene extends Phaser.Scene {
         <div class="st-row">${items.map((it) => `<button type="button" class="st-opt${o[key] === it.value ? ' st-on' : ''}" data-v="${key}:${it.value}" ${on ? '' : 'disabled'}>${it.text}</button>`).join('')}</div>`;
       const v = await gvModal({
         title: '設定', color: '#c2c3c7',
-        body: `${row('英文挑戰', 'quiz', [{ text: '不加入', value: false }, { text: '加入', value: true }])}
+        body: `${row('地圖', 'map', MAP_OPTIONS.map((m) => ({ text: m.name, value: m.key })))}
+          <p class="gv-tip">${MAP_OPTIONS.map((m) => `<b>${m.name}</b>：${m.note}`).join('<br>')}</p>
+          ${row('英文挑戰', 'quiz', [{ text: '不加入', value: false }, { text: '加入', value: true }])}
           <p class="gv-tip">加入後，地圖上有 ${QUIZ_TILE_SLOTS.length} 格英文挑戰（取代 1 格機會、2 格命運），答對拿錢和支持者。</p>
           ${row('測驗程度', 'quizLevel', QUIZ_LEVELS.map((lv) => ({ text: lv.name, value: lv.key })), o.quiz)}
           <button type="button" class="gv-skip gv-done" data-v="done">完成</button>`,
@@ -187,7 +189,7 @@ class TitleScene extends Phaser.Scene {
 
   refresh() {
     this.drawCast();
-    if (this.setBtn) this.setBtn.label.setText(`⚙ 設定${this.opts.quiz ? '（英文挑戰：開）' : ''}`);
+    if (this.setBtn) this.setBtn.label.setText(`⚙ 設定${this.opts.map === 'taipei2' ? '（新台北地圖）' : this.opts.quiz ? '（英文挑戰：開）' : ''}`);
     for (const row of this.rows) {
       const on = row.enabled();
       row.title.setAlpha(on ? 1 : 0.4);

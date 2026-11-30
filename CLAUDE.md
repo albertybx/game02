@@ -41,6 +41,7 @@
 
 | 檔案 | 內容 |
 |---|---|
+| `src/newmap.js` | 新台北岔路地圖資料（由 `tools/mapgen/new_map.json` 用 `python3 tools/mapgen/export_js.py` 產生，不要手改） |
 | `src/data.js` | 所有數字和資料：`GAME_RULES`、`GENERAL_RULES`、地圖 `MAP_LAND`／`MAP_ROUTE`／`TILES`（78 格）、地標、戰將、任務、卡片 |
 | `src/game.js` | 遊戲流程（`playTurn`、`walk`、`resolveTile`、擲骰前行動 `preRoll`）、地圖繪製、電腦判斷（`cpu*`） |
 | `src/generals.js` | 戰將：招募、登門拜訪、任務、駐守、拔樁戰、辯論、神秘的金援 |
@@ -84,7 +85,7 @@
 兩種都只換了地面（草地、道路、人行磚、河水、樹、各區顏色、海岸），建築、角色還是原本的。
 
 **還沒決定的事**：
-- 新地圖（真實台北＋岔路）：規則已決定，見 `docs/新地圖-規則決定.md`；等視覺對話串重排草圖後，規則對話串改路網程式。
+- 新地圖（真實台北＋岔路）：已做成可選的第二張地圖（設定裡「地圖」），規則見 `docs/新地圖-規則決定.md`。程式用路網：`ROUTE.next/prev`（data.js）、`exits/aheadPath/junctionOptions/chooseExit`（game.js）；經典地圖也走同一套（next＝下一格）。預設仍是經典地圖。
 - 轉蛋／政策牛肉／道具：三方意見在 `docs/轉蛋道具-Codex.md`、`docs/轉蛋道具-Gemini.md`，Claude 的意見在對話裡，使用者還在決定。
 - 神明：Claude 和 Codex 各提過方案（王船、城隍爺、關帝廟擲筊、媽祖…），使用者還在決定。
 - 難度：使用者還在考慮。A＝照 Codex 只改電腦判斷（`docs/難度設計-Codex意見.md`）；B＝A 再加上困難模式公開的小優勢（例如電腦多 300 位支持者）；C＝先不做。難度要放在首頁「設定」視窗。

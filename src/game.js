@@ -33,7 +33,9 @@ class GameScene extends Phaser.Scene {
     if (data.rounds) GAME_RULES.maxRounds = data.rounds;
     this.quizOn = !!data.quiz;
     this.quizLevel = data.quizLevel || 'junior';
-    applyTileOptions({ quiz: this.quizOn });
+    applyTileOptions({ quiz: this.quizOn, map: data.map });
+    this.newMap = CURRENT_MAP === 'taipei2';
+    this.groundImage = this.newMap ? null : MAP_STYLE.ground; // 風格 5 的整張地面圖只對得上經典地圖
     try { const d = Number(localStorage.getItem('tm_dice')); if (d >= 1 && d <= 3) GAME_RULES.dice = d; } catch (e) { /* 沒有就用預設 */ }
     QuizDeck.reset();
     this.round = 1;
@@ -52,7 +54,9 @@ class GameScene extends Phaser.Scene {
         genId: info.genId, // 選戰將當候選人：這位戰將不能招募
         money: GAME_RULES.startMoney,
         fans: GAME_RULES.startFans,
-        pos: i * GAME_RULES.startSpread, // 起點錯開，先擲骰的人才不會太有利
+        pos: ROUTE.spawn[i], // 起點錯開，先擲骰的人才不會太有利
+        from: null,     // 上一步從哪一格來（路口選方向用）
+        exit: null,     // 停在路口時選好的出口 { at, tile, dir }
         dir: 1,         // 行走方向：1 = 照路線順序，-1 = 反方向（搭捷運後會隨機換）
         darkAt: -99,    // 上次「神秘的金援」是第幾回合
         sponsorAt: -99, // 上次「企業贊助」是第幾回合
@@ -120,7 +124,8 @@ class GameScene extends Phaser.Scene {
     const key = (c, r) => `${c},${r}`;
     // 1. 路線：從每個轉彎點一格一格走到下一個轉彎點
     const path = [];
-    for (let k = 0; k < MAP_ROUTE.length; k++) {
+    if (this.newMap) NEW_MAP.tiles.forEach((m) => path.push({ col: m.col, row: m.row }));
+    else for (let k = 0; k < MAP_ROUTE.length; k++) {
       const [c0, r0] = MAP_ROUTE[k];
       const [c1, r1] = MAP_ROUTE[(k + 1) % MAP_ROUTE.length];
       const dc = Math.sign(c1 - c0);
@@ -134,7 +139,8 @@ class GameScene extends Phaser.Scene {
 
     // 2. 陸地：照 data.js 的 MAP_LAND（真實台北市的形狀）
     const land = new Set();
-    MAP_LAND.forEach((line, r) => [...line].forEach((ch, c) => { if (ch !== '.') land.add(key(c, r)); }));
+    if (this.newMap) NEW_MAP.land.forEach(([c, r]) => land.add(key(c, r)));
+    else MAP_LAND.forEach((line, r) => [...line].forEach((ch, c) => { if (ch !== '.') land.add(key(c, r)); }));
     path.forEach((p) => land.add(key(p.col, p.row)));
     const cs = [...land].map((k) => Number(k.split(',')[0]));
     const rs = [...land].map((k) => Number(k.split(',')[1]));
@@ -187,7 +193,11 @@ class GameScene extends Phaser.Scene {
     let last = TILES.find((t) => t.district).district;
     for (let k = 0; k < TILES.length; k++) { if (TILES[k].district) last = TILES[k].district; tileDistrict[k] = last; }
     const district = new Map();
-    let frontier = path.map((p, k) => [p.col, p.row, tileDistrict[k]]);
+    if (this.newMap) { // 新地圖：每一格陸地屬於哪一區，資料裡都寫好了
+      NEW_MAP.land.forEach(([c, r, d]) => district.set(key(c, r), d));
+      NEW_MAP.tiles.forEach((m) => district.set(key(m.col, m.row), m.district));
+    }
+    let frontier = this.newMap ? [] : path.map((p, k) => [p.col, p.row, tileDistrict[k]]);
     frontier.forEach(([c, r, d]) => district.set(key(c, r), d));
     while (frontier.length) {
       const next = [];
@@ -296,8 +306,8 @@ class GameScene extends Phaser.Scene {
 
   drawGround() {
     // 風格 5：整張地面直接用一張圖（草地、懸崖、樹都畫在圖裡了）
-    if (MAP_STYLE.ground && this.textures.exists('style_ground')) {
-      const gr = MAP_STYLE.ground;
+    if (this.groundImage && this.textures.exists('style_ground')) {
+      const gr = this.groundImage;
       this.add.image(gr.x, gr.y, 'style_ground').setOrigin(0).setDisplaySize(gr.w, gr.h).setDepth(-900);
       this.drawPark();
       return;
@@ -420,7 +430,7 @@ class GameScene extends Phaser.Scene {
       const { x, y } = this.tileCenter(i);
       const special = FULL_TILE_TYPES.includes(t.type);
       // 路面：有 AI 柏油路就用，沒有就畫灰色菱形
-      if (MAP_STYLE.ground) {
+      if (this.groundImage) {
         // 風格 5：路面畫在整張地面圖裡，只留點選格子用的範圍
         this.addNameZone(this.add.zone(x, y, ISO_W - 10, ISO_H - 6).setDepth(-790), i);
       } else if (this.textures.exists('bld_road_tile')) {
@@ -432,6 +442,7 @@ class GameScene extends Phaser.Scene {
         this.diamond(g, x, y, ISO_W, ISO_H, special ? 0xb8a98a : 0x5a5a66);
         this.diamondLine(g, x, y, ISO_W, ISO_H, 2, 0x2a2a30);
       }
+      if (t.type === 'road') return; // 一般道路、橋：只有路面
       // 地標、里長格：路上的小色塊（還沒人買是灰色，買下後換成地主的顏色，在 refreshTile 畫）
       if (t.type === 'property' || t.type === 'chief') {
         this.roadMarkers[i] = this.add.graphics().setDepth(-799);
@@ -465,7 +476,7 @@ class GameScene extends Phaser.Scene {
       if (!cell) return;
       const { x, y } = this.iso(cell.col, cell.row);
       // 空地：人行磚（有 AI 地磚就用）
-      if (MAP_STYLE.ground) {
+      if (this.groundImage) {
         // 風格 5：人行磚畫在整張地面圖裡
       } else if (this.textures.exists('bld_plaza_tile')) {
         this.keepStatic(this.add.image(x, y, 'bld_plaza_tile').setDepth(-701).setScale((ISO_W - 8) / ISO_W));
@@ -504,7 +515,7 @@ class GameScene extends Phaser.Scene {
   }
 
   drawTrees() {
-    if (MAP_STYLE.ground) return; // 風格 5：樹畫在整張地面圖裡
+    if (this.groundImage) return; // 風格 5：樹畫在整張地面圖裡
     const { land, inside, taken, key } = this.board;
     const rnd = new Phaser.Math.RandomDataGenerator(['trees']);
     for (const k of land) {
@@ -905,7 +916,8 @@ class GameScene extends Phaser.Scene {
     }
 
     this.showDirArrow(p);
-    await this.preRoll(p, incomeMsg);
+    await this.preRoll(p, incomeMsg + (p.human ? this.junctionHint(p) : ''));
+    if (!p.bankrupt) await this.chooseExit(p);
     this.hideDirArrow();
     if (p.bankrupt) return;
     this.followPlayer(p);
@@ -931,6 +943,13 @@ class GameScene extends Phaser.Scene {
       total += m;
       msg += `\n政治獻金 +$${m}（${chiefs} 位里長）`;
     }
+    if (this.newMap && this.round % R.smallDonationEvery === 0) {
+      const alive = this.players.filter((o) => !o.bankrupt);
+      const last = alive.length > 1 && alive.every((o) => o === p || o.fans > p.fans); // 只有一個人最少才算
+      const m = R.smallDonationBase + Math.min(R.smallDonationMaxExtra, Math.floor(p.fans / 1000) * R.smallDonationPer1000) + (last ? R.smallDonationLast : 0);
+      total += m;
+      msg += `\n小額捐款 +$${m}${last ? '（含落後補助）' : ''}`;
+    }
     if (this.round === this.subsidyRound()) {
       const m = R.subsidyBase + R.subsidyLevels.filter((v) => p.fans >= v).length * R.subsidyStep;
       total += m;
@@ -950,7 +969,96 @@ class GameScene extends Phaser.Scene {
   subsidyRound() { return Math.floor(GAME_RULES.maxRounds / 2) + 1; }
 
   // ---------- 行走方向 ----------
-  stepTile(i, k) { const L = TILES.length; return (((i + k) % L) + L) % L; }
+  // 路網：從第 i 格往 dir（1 順向、-1 逆向）走一步可以到的格子；第一個是預設（路口：外圈接外圈）
+  exits(i, dir) { return (dir > 0 ? ROUTE.next : ROUTE.prev)[i]; }
+
+  // 從 pos 往 dir 照預設路線看前面 n 格；first＝第一步改走 { tile, dir }（路口選的出口）
+  aheadPath(pos, dir, n, first = null) {
+    const out = [];
+    let cur = pos;
+    let d = dir;
+    for (let k = 0; k < n; k++) {
+      let nx;
+      if (k === 0 && first) { nx = first.tile; d = first.dir; } else nx = this.exits(cur, d)[0];
+      out.push(nx);
+      cur = nx;
+    }
+    return out;
+  }
+
+  // 停在路口：可以走的出口（不能回頭走來的那條）。第一個是預設
+  junctionOptions(p) {
+    if (!TILES[p.pos].junction) return [];
+    const opts = [];
+    const add = (tile, dir) => { if (tile !== p.from && !opts.some((o) => o.tile === tile)) opts.push({ tile, dir }); };
+    this.exits(p.pos, p.dir).forEach((t) => add(t, p.dir));
+    this.exits(p.pos, -p.dir).forEach((t) => add(t, -p.dir));
+    return opts.length >= 2 ? opts : [];
+  }
+
+  exitLabel(p, o) {
+    const here = TILES[p.pos].area;
+    const ahead = this.aheadPath(p.pos, p.dir, 10, o);
+    const d = (ahead.map((j) => TILES[j].area).find((a) => a && a !== here) || TILES[o.tile].area || '').replace('區', '');
+    return `${String(TILES[o.tile].loop).startsWith('short') ? '捷徑' : '外圈'}・往${d}`;
+  }
+
+  // 下次擲骰前：停在路口的人選方向（電腦比較每個出口前面的格子好不好）
+  async chooseExit(p) {
+    const opts = this.junctionOptions(p);
+    if (!opts.length) return;
+    let auto = 0;
+    if (!p.human) {
+      let best = -Infinity;
+      opts.forEach((o, k) => { const v = this.cpuRollValue(p, p.pos, p.dir, o).best; if (v > best + (k ? 5 : 0)) { best = v; auto = k; } });
+    }
+    this.hud.say(`${p.name} 在路口 ${TILES[p.pos].junction}，\n要往哪邊走？`);
+    const v = await this.hud.choose(opts.map((o, k) => ({ label: this.exitLabel(p, o), value: k, fill: k === 0 ? 0x29adff : 0xffa300 })), p, auto);
+    p.exit = { at: p.pos, ...opts[v] };
+    this.showDirArrow(p);
+  }
+
+  // 新地圖：離前面最近的路口還有幾格（給玩家瞄準用）
+  junctionHint(p) {
+    if (!this.newMap) return '';
+    const ahead = this.aheadPath(p.pos, p.dir, 18, p.exit && p.exit.at === p.pos ? p.exit : null);
+    const k = ahead.findIndex((j) => TILES[j].junction);
+    return k >= 0 ? `\n離路口 ${TILES[ahead[k]].junction} 還有 ${k + 1} 格（剛好停在路口可以選方向）` : '';
+  }
+
+  // 走最短的路，找最近的某種格子（新地圖的「前往某格」卡片用）
+  nearestOfType(from, type) {
+    const seen = new Set([from]);
+    let q = [from];
+    while (q.length) {
+      const nq = [];
+      for (const i of q) for (const j of [...ROUTE.next[i], ...ROUTE.prev[i]]) {
+        if (seen.has(j)) continue;
+        if (TILES[j].type === type) return j;
+        seen.add(j);
+        nq.push(j);
+      }
+      q = nq;
+    }
+    return from;
+  }
+
+  // 直接送到某一格（不經過沿路的格子）
+  async jumpTo(p, target) {
+    const t = this.tokens[p.id];
+    this.tweens.killTweensOf(t);
+    await this.tweenP({ targets: [t, t.shadow], alpha: 0, duration: 220 });
+    p.pos = target;
+    p.from = null;
+    p.exit = null;
+    const { x, y } = this.tokenPos(p);
+    t.setPosition(x, y).setDepth(y + 30);
+    t.shadow.setPosition(x, y).setDepth(y + 29);
+    Object.assign(this.anchors[p.id], { x, y });
+    this.followPlayer(p);
+    this.hud.showTile(p.pos, p);
+    await this.tweenP({ targets: [t, t.shadow], alpha: 1, duration: 220 });
+  }
 
   // 順著自己的方向，走到 target 要幾步
   stepsTo(p, target) {
@@ -969,7 +1077,7 @@ class GameScene extends Phaser.Scene {
       this.dirArrow = this.add.container(0, 0, [g]).setDepth(6800).setVisible(false);
     }
     const a = this.tileCenter(p.pos);
-    const b = this.tileCenter(this.stepTile(p.pos, p.dir));
+    const b = this.tileCenter(p.exit && p.exit.at === p.pos ? p.exit.tile : this.exits(p.pos, p.dir)[0]);
     const ang = Math.atan2(b.y - a.y, b.x - a.x);
     const x = a.x + (b.x - a.x) * 0.62;
     const y = a.y + (b.y - a.y) * 0.62;
@@ -999,12 +1107,19 @@ class GameScene extends Phaser.Scene {
   // 一格一格跳（steps 正的 = 順著自己的方向走，負的 = 往回退）
   async walk(p, steps) {
     const along = steps >= 0;
-    const dir = (along ? 1 : -1) * (p.dir || 1);
     const t = this.tokens[p.id];
     this.tweens.killTweensOf(t);
     this.followPlayer(p);
     for (let k = 0; k < Math.abs(steps); k++) {
-      p.pos = (p.pos + dir + TILES.length) % TILES.length;
+      // 路網走一步：停在路口時選好的出口優先，其他照預設
+      let nx;
+      if (k === 0 && along && p.exit && p.exit.at === p.pos) {
+        nx = p.exit.tile;
+        p.dir = p.exit.dir;
+      } else nx = this.exits(p.pos, (along ? 1 : -1) * (p.dir || 1))[0];
+      p.exit = null;
+      p.from = p.pos;
+      p.pos = nx;
       this.hud.showTile(p.pos, p);
       const { x, y } = this.tokenPos(p);
       // 往左走時角色轉向
@@ -1030,7 +1145,7 @@ class GameScene extends Phaser.Scene {
       anchor.y = y;
       t.setPosition(x, y);
       t.setDepth(y + 30);
-      if (along && p.pos === 0) {
+      if (along && TILES[p.pos].type === 'go') {
         p.money += GAME_RULES.passGoBonus;
         this.floatText(x, y - 80, `+$${GAME_RULES.passGoBonus}`, '#ffec27');
         Sfx.coin();
@@ -1077,6 +1192,8 @@ class GameScene extends Phaser.Scene {
     await this.wait(350);
     await this.tweenP({ targets: [t, t.shadow], alpha: 1, duration: 260 });
     p.dir = Math.random() < 0.5 ? 1 : -1;
+    p.from = null;
+    p.exit = null;
   }
 
   // ---------- 地標 ----------
@@ -1242,8 +1359,9 @@ class GameScene extends Phaser.Scene {
   }
 
   // 電腦：從 pos 往 dir 方向擲 1、2、3 顆，平均會停在多好（或多壞）的格子
-  cpuRollValue(p, pos, dir) {
-    const at = (k) => this.cpuTileValue(p, this.stepTile(pos, k * dir));
+  cpuRollValue(p, pos, dir, first = null) {
+    const ahead = this.aheadPath(pos, dir, 18, first);
+    const at = (k) => this.cpuTileValue(p, ahead[k - 1]);
     // 每種點數總和出現的機率：1 顆是 1/6，多顆就一顆一顆疊上去
     let dist = { 0: 1 };
     const out = [];
@@ -1258,7 +1376,7 @@ class GameScene extends Phaser.Scene {
 
   // 電腦：看前面最多 18 格，選擲 1、2、3 顆裡最不會踩到對手地盤的（差不多時擲 2 顆）
   cpuDiceCount(p) {
-    const v = this.cpuRollValue(p, p.pos, p.dir);
+    const v = this.cpuRollValue(p, p.pos, p.dir, p.exit && p.exit.at === p.pos ? p.exit : null);
     let n = 2;
     if (v.one > v.two + 1) n = 1;
     if (v.three > Math.max(v.one, v.two) + 1) n = 3;
@@ -1463,6 +1581,10 @@ class GameScene extends Phaser.Scene {
     const st = this.tileState[i];
 
     switch (t.type) {
+      case 'road':
+        this.hud.say(`${p.name} 來到${t.name}，\n繼續拉票！`);
+        await this.wait(700);
+        break;
       case 'go':
         this.hud.say(`${p.name} 回到起點，\n繼續拉票！`);
         await this.wait(900);
@@ -1721,7 +1843,10 @@ class GameScene extends Phaser.Scene {
   drawFromDeck(kind) {
     const deckKey = kind === 'chance' ? 'chanceDeck' : 'fateDeck';
     if (this[deckKey].length === 0) {
-      this[deckKey] = Phaser.Utils.Array.Shuffle([...(kind === 'chance' ? CHANCE_CARDS : FATE_CARDS)]);
+      let cards = [...(kind === 'chance' ? CHANCE_CARDS : FATE_CARDS)];
+      // 新地圖沒有起點：「回到起點」換成街頭拜票
+      if (this.newMap) cards = cards.map((c) => (c.goto === 'go' ? { text: '街頭拜票，鄉親熱情回應！\n支持者 +100', fans: 100 } : c));
+      this[deckKey] = Phaser.Utils.Array.Shuffle(cards);
     }
     return this[deckKey].pop();
   }
@@ -1774,8 +1899,8 @@ class GameScene extends Phaser.Scene {
       await this.wait(1000);
     }
     if (card.jam) {
-      const jamAt = TILES.findIndex((t) => t.type === 'jam');
-      await this.walk(p, this.stepsTo(p, jamAt));
+      if (this.newMap) await this.jumpTo(p, this.nearestOfType(p.pos, 'jam'));
+      else await this.walk(p, this.stepsTo(p, TILES.findIndex((t) => t.type === 'jam')));
       p.skip = 1;
       this.hud.refreshPanels();
       this.hud.say(`${p.name} 卡在車陣裡，\n下回合暫停一次`);
@@ -1790,12 +1915,14 @@ class GameScene extends Phaser.Scene {
     }
     if (card.goto !== undefined) {
       // 往前走到「下一個」這種格子
-      let target = p.pos;
-      for (let k = 1; k <= TILES.length; k++) {
-        const j = this.stepTile(p.pos, k * p.dir);
-        if (TILES[j].type === card.goto) { target = j; break; }
+      if (this.newMap) {
+        await this.jumpTo(p, this.nearestOfType(p.pos, card.goto));
+      } else {
+        let target = p.pos;
+        const ahead = this.aheadPath(p.pos, p.dir, TILES.length);
+        for (const j of ahead) if (TILES[j].type === card.goto) { target = j; break; }
+        await this.goTo(p, target);
       }
-      await this.goTo(p, target);
       await this.resolveTile(p);
     }
   }

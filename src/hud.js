@@ -489,7 +489,7 @@ class HudScene extends Phaser.Scene {
     const st = this.gs.tileState[i];
     const dn = t.district ? TILES.filter((x) => x.district === t.district).length : 0;
     const kind = {
-      go: `經過領 $${GAME_RULES.passGoBonus}`, jam: '下回合暫停一次', mrt: '可搭到另一站', tow: `罰款 $${GAME_RULES.towFine}`,
+      go: `經過領 $${GAME_RULES.passGoBonus}`, road: t.name.includes('橋') ? '跨越基隆河' : '一般道路', jam: '下回合暫停一次', mrt: '可搭到另一站', tow: `罰款 $${GAME_RULES.towFine}`,
       chance: '抽一張機會卡', fate: '抽一張命運卡', talent: '招募戰將',
       quiz: `答對 $${GAME_RULES.quizMoney}、支持者 +${GAME_RULES.quizFans}`,
       property: `${t.district}${dn > 1 ? `（${dn} 格）` : ''}・地標 $${t.price}`, chief: `${t.district}${dn > 1 ? `（${dn} 格）` : ''}・里長 $${t.price}`,

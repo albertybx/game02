@@ -59,6 +59,12 @@ const GAME_RULES = {
   darkPerNetwork: 0.08,
   darkFans: 350,          //   失敗（被檢調盯上）：支持者 -350
   darkLoyalty: 15,        //   戰將忠誠度 -15
+  // 新台北岔路地圖：沒有起點，改成每 3 回合發「小額捐款」
+  smallDonationEvery: 3,     // 每幾回合發一次
+  smallDonationBase: 80,     // 每人 $80
+  smallDonationPer1000: 10,  // 每 1,000 位支持者再 +$10
+  smallDonationMaxExtra: 40, //   最多 +$40
+  smallDonationLast: 50,     // 支持者最後一名再 +$50
   sellRate: 0.5,          // 主動賣地：半價賣回給銀行
   ownLandmarkFansRate: 0.25, // 停在自己完工的地標：辦市民活動，支持者 + 價錢 × 0.25
   ownChiefFans: 40,       // 停在自己的里長格、又沒有戰將可以派：里民熱情招呼，支持者 + 40
@@ -296,9 +302,59 @@ const QUIZ_TILE_SLOTS = [16, 39, 65]; // 原本是：機會、命運、命運
 const BASE_TILES = TILES.map((t) => ({ ...t }));
 
 // 開新遊戲時依首頁的選項重新排地圖格子（TILES 會被改成這一場用的版本）
-function applyTileOptions({ quiz }) {
+// =====================================================================
+// 兩張地圖：經典台北（78 格一圈）、新台北岔路（128 格，有路口和捷徑，資料在 src/newmap.js）
+// ROUTE.next[i]／ROUTE.prev[i]：從第 i 格順向／逆向走一步可以到的格子（路口有兩個，第一個是預設）
+// =====================================================================
+const MAP_OPTIONS = [
+  { key: 'classic', name: '經典台北', note: '一圈 78 格・經過起點領 $400' },
+  { key: 'taipei2', name: '新台北（岔路）', note: '外圈 108 格＋兩條捷徑・沒有起點，每 3 回合發小額捐款' },
+];
+let CURRENT_MAP = 'classic';
+const ROUTE = { next: [], prev: [], spawn: [] };
+const NEW_MAP_ROADS = { 0: '凱達格蘭大道', 24: '大直橋', 52: '成功橋' }; // 一般路格的名字
+const TILE_TEMPLATES = {
+  chance: { type: 'chance', name: '機會', icon: 'chance' },
+  fate: { type: 'fate', name: '命運', icon: 'ballot' },
+  talent: { type: 'talent', name: '戰將招募站', icon: 'talent' },
+  jam: { type: 'jam', name: '塞車', icon: 'jam' },
+  mrt: { type: 'mrt', name: '捷運站', icon: 'mrt' },
+  tow: { type: 'tow', name: '拖吊場', icon: 'siren' },
+};
+
+function buildNewMapTiles(quiz) {
+  // 價錢沿用經典地圖各區的價錢
+  const price = {};
+  BASE_TILES.forEach((t) => { if (t.district) price[t.district + t.type] = t.price; });
+  return NEW_MAP.tiles.map((m, i) => {
+    let t;
+    if (m.type === 'property') t = { type: 'property', name: `${m.district.replace('區', '')}空地`, price: price[`${m.district}property`], district: m.district };
+    else if (m.type === 'chief') t = { type: 'chief', name: `${m.district}里長`, icon: 'chief', price: price[`${m.district}chief`], district: m.district };
+    else if (m.type === 'road') t = { type: 'road', name: NEW_MAP_ROADS[i] || '道路' };
+    else t = { ...TILE_TEMPLATES[m.type] };
+    if (quiz && m.quiz) t = { ...QUIZ_TILE };
+    t.area = m.district; // 這一格在哪一區（只有空地、里長的 district 算地盤）
+    t.loop = m.loop;
+    if (m.junction) t.junction = m.junction;
+    return t;
+  });
+}
+
+function applyTileOptions({ quiz, map = 'classic' }) {
+  CURRENT_MAP = map === 'taipei2' ? 'taipei2' : 'classic';
   TILES.length = 0;
-  BASE_TILES.forEach((t, i) => TILES.push(quiz && QUIZ_TILE_SLOTS.includes(i) ? { ...QUIZ_TILE } : { ...t }));
+  if (CURRENT_MAP === 'taipei2') {
+    buildNewMapTiles(quiz).forEach((t) => TILES.push(t));
+    ROUTE.next = NEW_MAP.tiles.map((m) => m.next.slice());
+    ROUTE.prev = NEW_MAP.tiles.map((m) => m.prev.slice());
+    ROUTE.spawn = NEW_MAP.spawn.slice();
+  } else {
+    BASE_TILES.forEach((t, i) => TILES.push(quiz && QUIZ_TILE_SLOTS.includes(i) ? { ...QUIZ_TILE } : { ...t }));
+    const L = TILES.length;
+    ROUTE.next = TILES.map((t, i) => [(i + 1) % L]);
+    ROUTE.prev = TILES.map((t, i) => [(i - 1 + L) % L]);
+    ROUTE.spawn = [0, 1, 2, 3].map((i) => i * GAME_RULES.startSpread);
+  }
 }
 
 // =====================================================================
