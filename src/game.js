@@ -313,11 +313,13 @@ class GameScene extends Phaser.Scene {
       return;
     }
     const { land, key, park } = this.board;
+    const round = this.newMap; // 新地圖：海岸線修成圓弧（不是一格一格的鋸齒）
+    if (round) this.drawRoundGround();
     const g = this.keepStatic(this.add.graphics().setDepth(-900));
     const sides = this.keepStatic(this.add.graphics().setDepth(-950));
     const rnd = new Phaser.Math.RandomDataGenerator(['grass']);
     const textured = this.textures.exists('bld_grass_tile');
-    for (const k of land) {
+    for (const k of round ? [] : land) {
       const [col, row] = k.split(',').map(Number);
       const { x, y } = this.iso(col, row);
       // 海岸：前面（右下、左下）沒有陸地的邊，畫出土和石頭的側面，像一塊浮在水上的地
@@ -348,7 +350,7 @@ class GameScene extends Phaser.Scene {
     const tintG = this.keepStatic(this.add.graphics().setDepth(-860));
     const tintWhole = STYLE > 1; // 新風格：整層一起半透明，相鄰格子重疊處不會變深成接縫線
     if (tintWhole) tintG.setAlpha(MAP_STYLE.tintAlpha);
-    for (const k of land) {
+    for (const k of round ? [] : land) {
       const [col, row] = k.split(',').map(Number);
       const c = (MAP_STYLE.tints || DISTRICT_TINTS)[this.board.district.get(k)];
       if (c === undefined) continue;
@@ -367,6 +369,152 @@ class GameScene extends Phaser.Scene {
       if (land.has(key(col, row - 1)) && this.board.district.get(key(col, row - 1)) !== d) border.lineBetween(T.x, T.y, x + ISO_W / 2, y);
     }
     this.drawPark();
+  }
+
+  // ---------- 圓弧海岸（新地圖）----------
+  // 找出陸地的外框（含河岸），把轉角修圓。道路格子的角不動，路面才不會懸在水上。
+  roundCoast() {
+    if (this.coastLoops) return this.coastLoops;
+    const { land, key } = this.board;
+    const road = new Set(this.board.path.map((c) => key(c.col, c.row))); // 道路格子的角不動
+    // 菱形四個角在「半格座標」上的位置：上(c-.5,r-.5) 右(c+.5,r-.5) 下(c+.5,r+.5) 左(c-.5,r+.5)
+    const corner = (c, r, k) => [[2 * c - 1, 2 * r - 1], [2 * c + 1, 2 * r - 1], [2 * c + 1, 2 * r + 1], [2 * c - 1, 2 * r + 1]][k];
+    const nbr = (c, r, k) => [[c, r - 1], [c + 1, r], [c, r + 1], [c - 1, r]][k]; // 上→右 的邊對著 (c,r-1)…
+    const edges = new Map(); // 起點 → [{to, cell}]
+    const fixed = new Set();
+    for (const k of land) {
+      const [c, r] = k.split(',').map(Number);
+      for (let s = 0; s < 4; s++) {
+        const [nc, nr] = nbr(c, r, s);
+        if (land.has(key(nc, nr))) continue;
+        const a = corner(c, r, s), b = corner(c, r, (s + 1) % 4);
+        const ak = a.join(','), list = edges.get(ak) || [];
+        list.push({ a, b, cell: k, used: false });
+        edges.set(ak, list);
+      }
+      if (road.has(k)) for (let s = 0; s < 4; s++) fixed.add(corner(c, r, s).join(','));
+    }
+    const loops = [];
+    for (const list of edges.values()) {
+      for (const e0 of list) {
+        if (e0.used) continue;
+        const pts = [];
+        let e = e0;
+        while (e && !e.used) {
+          e.used = true;
+          pts.push({ h: e.a, fixed: fixed.has(e.a.join(',')) });
+          const cand = (edges.get(e.b.join(',')) || []).filter((x) => !x.used);
+          e = cand.find((x) => x.cell === e.cell) || cand[0]; // 兩塊陸地只碰到一個角：分開走，各自修圓
+        }
+        if (pts.length >= 3) loops.push(pts);
+      }
+    }
+    // 半格座標 → 畫面座標，再修圓 3 次（每個轉角切掉兩邊各 1/4）
+    this.coastLoops = loops.map((pts) => {
+      let p = pts.map((q) => ({ ...this.iso(q.h[0] / 2, q.h[1] / 2), fixed: q.fixed }));
+      for (let it = 0; it < 3; it++) {
+        const out = [];
+        p.forEach((v, i) => {
+          if (v.fixed) { out.push(v); return; }
+          const a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length];
+          out.push({ x: v.x + (a.x - v.x) / 4, y: v.y + (a.y - v.y) / 4 });
+          out.push({ x: v.x + (b.x - v.x) / 4, y: v.y + (b.y - v.y) / 4 });
+        });
+        p = out;
+      }
+      return p;
+    });
+    return this.coastLoops;
+  }
+
+  drawRoundGround() {
+    const { land, key, district } = this.board;
+    const loops = this.roundCoast();
+    // 1) 懸崖：外框上朝下（朝向畫面前方）的線段往下長出 40 像素的土牆
+    const sides = this.keepStatic(this.add.graphics().setDepth(-950));
+    for (const p of loops) {
+      p.forEach((a, i) => {
+        const b = p[(i + 1) % p.length];
+        const nx = b.y - a.y, ny = -(b.x - a.x); // 陸地外側的方向
+        if (ny <= 0) return;
+        const right = nx > 0;
+        sides.fillStyle(right ? MAP_STYLE.cliffRight : MAP_STYLE.cliffLeft, 1)
+          .fillPoints([a, b, { x: b.x, y: b.y + 40 }, { x: a.x, y: a.y + 40 }], true);
+        sides.fillStyle(right ? MAP_STYLE.cliffRightTop : MAP_STYLE.cliffLeftTop, 1)
+          .fillPoints([a, b, { x: b.x, y: b.y + 8 }, { x: a.x, y: a.y + 8 }], true);
+        if (MAP_STYLE.shoreLine !== null) sides.lineStyle(3, MAP_STYLE.shoreLine, 0.9).lineBetween(a.x, a.y + 43, b.x, b.y + 43);
+      });
+    }
+    // 2) 草地＋各區顏色：畫在畫布上，剪成圓弧外框的形狀（切成 2048 的幾塊，手機才畫得出來）
+    const all = loops.flat();
+    const x0 = Math.floor(Math.min(...all.map((q) => q.x))) - 2, y0 = Math.floor(Math.min(...all.map((q) => q.y))) - 2;
+    const W = Math.ceil(Math.max(...all.map((q) => q.x))) + 2 - x0, H = Math.ceil(Math.max(...all.map((q) => q.y))) + 2 - y0;
+    // 要鋪草的格子：陸地＋旁邊的水（圓弧凹進去的地方會用到一點點）
+    const cells = new Map();
+    for (const k of land) cells.set(k, district.get(k));
+    for (const k of land) {
+      const [c, r] = k.split(',').map(Number);
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+        const nk = key(c + dc, r + dr);
+        if (!cells.has(nk)) cells.set(nk, district.get(k));
+      }
+    }
+    const grass = this.textures.exists('bld_grass_tile') ? this.textures.get('bld_grass_tile').getSourceImage() : null;
+    const gs = STYLE > 1 ? 1.04 : 1;
+    const tints = MAP_STYLE.tints || DISTRICT_TINTS;
+    const diamond = (ctx, x, y, w, h) => { ctx.beginPath(); ctx.moveTo(x, y - h / 2); ctx.lineTo(x + w / 2, y); ctx.lineTo(x, y + h / 2); ctx.lineTo(x - w / 2, y); ctx.closePath(); };
+    const CH = 2048;
+    this.roundGroundN = (this.roundGroundN || 0) + 1;
+    for (let bx = 0; bx < W; bx += CH) {
+      for (let by = 0; by < H; by += CH) {
+        const cw = Math.min(CH, W - bx), chh = Math.min(CH, H - by);
+        const tk = `round_ground_${this.roundGroundN}_${bx}_${by}`;
+        if (this.textures.exists(tk)) this.textures.remove(tk);
+        const tex = this.textures.createCanvas(tk, cw, chh);
+        const ctx = tex.getContext();
+        const ox = -x0 - bx, oy = -y0 - by;
+        ctx.save();
+        ctx.beginPath();
+        for (const p of loops) { p.forEach((q, i) => (i ? ctx.lineTo(q.x + ox, q.y + oy) : ctx.moveTo(q.x + ox, q.y + oy))); ctx.closePath(); }
+        ctx.clip('evenodd');
+        for (const [k] of [...cells].sort((a, b) => { const [ac, ar] = a[0].split(',').map(Number), [bc, br] = b[0].split(',').map(Number); return ac + ar - bc - br; })) {
+          const [c, r] = k.split(',').map(Number);
+          const { x, y } = this.iso(c, r);
+          if (grass) ctx.drawImage(grass, x + ox - (ISO_W * gs) / 2, y + oy - (ISO_H * gs) / 2, ISO_W * gs, ISO_H * gs);
+          else { ctx.fillStyle = (c + r) % 2 === 0 ? '#5fb34a' : '#56a843'; diamond(ctx, x + ox, y + oy, ISO_W + 1, ISO_H + 1); ctx.fill(); }
+        }
+        // 各區顏色：先整層畫好，再半透明疊上去（相鄰格子才不會有深色接縫）
+        const layer = document.createElement('canvas');
+        layer.width = cw; layer.height = chh;
+        const lc = layer.getContext('2d');
+        for (const [k, d] of cells) {
+          const col = tints[d];
+          if (col === undefined) continue;
+          const [c, r] = k.split(',').map(Number);
+          const { x, y } = this.iso(c, r);
+          lc.fillStyle = '#' + col.toString(16).padStart(6, '0');
+          diamond(lc, x + ox, y + oy, ISO_W + 2, ISO_H + 2); lc.fill();
+        }
+        ctx.globalAlpha = MAP_STYLE.tintAlpha;
+        ctx.drawImage(layer, 0, 0);
+        ctx.restore();
+        tex.refresh();
+        this.keepStatic(this.add.image(x0 + bx, y0 + by, tk).setOrigin(0).setDepth(-899));
+      }
+    }
+  }
+
+  // 圓弧海岸的深色邊線（有邊線的風格才畫）
+  drawRoundOutlines(g, cliff) {
+    for (const p of this.roundCoast()) {
+      p.forEach((a, i) => {
+        const b = p[(i + 1) % p.length], c = p[(i + 2) % p.length];
+        g.lineBetween(a.x, a.y, b.x, b.y);
+        const f1 = -(b.x - a.x) > 0, f2 = -(c.x - b.x) > 0;
+        if (f1) cliff.lineBetween(a.x, a.y + 40, b.x, b.y + 40);
+        if (f1 !== f2) cliff.lineBetween(b.x, b.y, b.x, b.y + 40); // 懸崖的左右兩端
+      });
+    }
   }
 
   // 城市中間的公園噴水池（佔 2x2 格）
@@ -405,7 +553,7 @@ class GameScene extends Phaser.Scene {
       // 四條邊和旁邊那一格：左上(col-1)、右上(row-1)、右下(col+1)、左下(row+1)
       const edges = [[L, T, key(col - 1, row), 0], [T, R, key(col, row - 1), 1], [R, B, key(col + 1, row), 2], [B, L, key(col, row + 1), 3]];
       for (const [a, b, nk, side] of edges) {
-        const edgeOfLand = !land.has(nk);
+        const edgeOfLand = !land.has(nk) && !this.newMap; // 新地圖的海岸另外用圓弧畫
         const edgeOfRoad = road.has(k) && !road.has(nk);
         // 各區之間：只畫左上、右上兩條邊，同一條線才不會畫兩次
         const edgeOfDistrict = MAP_STYLE.outlineDistricts && side < 2 && land.has(nk) && district.get(nk) !== district.get(k);
@@ -416,6 +564,7 @@ class GameScene extends Phaser.Scene {
         }
       }
     }
+    if (this.newMap) this.drawRoundOutlines(g, cliff);
     // 懸崖的直立轉角：只在海岸轉彎或結束的地方畫，直直一整排的中間不畫
     for (const { p, dirs } of corners.values()) {
       if (dirs.length === 2 && dirs[0] === dirs[1]) continue;
