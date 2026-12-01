@@ -727,7 +727,7 @@ class GameScene extends Phaser.Scene {
       tea: [['tea_1', 2], ['tea_1', 1]],
     };
     const tints = MAP_STYLE.tints || DISTRICT_TINTS;
-    const TALL = 1.3; // 山畫高一點（上下拉長）
+    const TALL = 1; // 山的圖本身已經畫高了，不再拉長
     const takenPts = [...taken].map((k) => { const [c, r] = k.split(',').map(Number); return this.iso(c, r); });
     const cellsList = [...far].map((k) => k.split(',').map(Number)).sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || (a[0] - b[0]));
     for (const N of [3, 2, 1]) {
@@ -747,16 +747,17 @@ class GameScene extends Phaser.Scene {
         const src = this.textures.get(tex).getSourceImage();
         const cen = this.iso(c0 + (N - 1) / 2, r0 + (N - 1) / 2);
         const w = N * ISO_W, sc = w / src.width;
+        const tall = N === 1 ? 0.55 : TALL; // 1 格大的小山頭壓矮一點，才不會像一棵尖尖的樹
         const a = (MOUNTAIN_ANCHORS[name] ?? 0.75);
-        const top = cen.y - a * src.height * sc * TALL, bottom = cen.y + (1 - a) * src.height * sc * TALL;
+        const top = cen.y - a * src.height * sc * tall, bottom = cen.y + (1 - a) * src.height * sc * tall;
         // 山的範圍裡（山腳以上）不能有路、空地、公園，免得擋住
         const hides = takenPts.some((q) => q.x > cen.x - w / 2 + 16 && q.x < cen.x + w / 2 - 16 && q.y > top && q.y < cen.y + 8);
         if (hides) continue;
         for (let dc = 0; dc < N; dc++) for (let dr = 0; dr < N; dr++) { used.add(key(c0 + dc, r0 + dr)); taken.add(key(c0 + dc, r0 + dr)); }
-        const m = this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc, sc * TALL).setDepth(bottom - 2));
+        const m = this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc, sc * tall).setDepth(bottom - 2));
         // 山也蓋一層該區的顏色（跟地面一樣的做法），顏色才不會跟旁邊的草地差太多
         const tc = tints[district.get(key(c0 + Math.floor(N / 2), r0 + Math.floor(N / 2)))];
-        if (tc !== undefined) this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc, sc * TALL)
+        if (tc !== undefined) this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc, sc * tall)
           .setTint(tc).setTintMode(Phaser.TintModes.FILL).setAlpha(MAP_STYLE.tintAlpha).setDepth(m.depth + 0.01));
         this.mountainRects.push({ x0: cen.x - w / 2, x1: cen.x + w / 2, y0: top, y1: cen.y });
       }
