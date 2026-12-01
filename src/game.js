@@ -1145,12 +1145,24 @@ class GameScene extends Phaser.Scene {
     return opts.length >= 2 ? opts : [];
   }
 
-  exitLabel(p, o) {
+  // 出口按鈕的文字：「外圈・往士林」；兩個出口看起來一樣時，多寫下一區或會走到哪個路口
+  exitLabels(p, opts) {
     const here = TILES[p.pos].area;
-    const ahead = this.aheadPath(p.pos, p.dir, 10, o);
-    const d = (ahead.map((j) => TILES[j].area).find((a) => a && a !== here) || TILES[o.tile].area || '').replace('區', '');
-    return `${String(TILES[o.tile].loop).startsWith('short') ? '捷徑' : '外圈'}・往${d}`;
+    const info = opts.map((o) => {
+      const ahead = this.aheadPath(p.pos, p.dir, 14, o);
+      const ds = [];
+      ahead.forEach((j) => { const a = (TILES[j].area || '').replace('區', ''); if (a && a !== here.replace('區', '') && !ds.includes(a)) ds.push(a); });
+      const kind = String(TILES[o.tile].loop).startsWith('short') ? '捷徑' : '外圈';
+      const jn = ahead.map((j) => TILES[j].junction).find(Boolean);
+      return { kind, ds: ds.length ? ds : [(TILES[o.tile].area || '').replace('區', '')], jn };
+    });
+    let labels = info.map((x) => `${x.kind}・往${x.ds[0]}`);
+    if (new Set(labels).size < labels.length) labels = info.map((x) => `${x.kind}・往${x.ds.slice(0, 2).join('→')}`);
+    if (new Set(labels).size < labels.length) labels = info.map((x, k) => `${labels[k]}${x.jn ? `（到路口${x.jn}）` : ''}`);
+    return labels;
   }
+
+  exitLabel(p, o) { return this.exitLabels(p, [o])[0]; }
 
   // 下次擲骰前：停在路口的人選方向（電腦比較每個出口前面的格子好不好）
   async chooseExit(p) {
@@ -1162,7 +1174,8 @@ class GameScene extends Phaser.Scene {
       opts.forEach((o, k) => { const v = this.cpuRollValue(p, p.pos, p.dir, o).best; if (v > best + (k ? 5 : 0)) { best = v; auto = k; } });
     }
     this.hud.say(`${p.name} 在路口 ${TILES[p.pos].junction}，\n要往哪邊走？`);
-    const v = await this.hud.choose(opts.map((o, k) => ({ label: this.exitLabel(p, o), value: k, fill: k === 0 ? 0x29adff : 0xffa300 })), p, auto);
+    const labels = this.exitLabels(p, opts);
+    const v = await this.hud.choose(opts.map((o, k) => ({ label: labels[k], value: k, fill: k === 0 ? 0x29adff : 0xffa300 })), p, auto);
     p.exit = { at: p.pos, ...opts[v] };
     this.showDirArrow(p);
   }

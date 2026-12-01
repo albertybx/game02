@@ -306,9 +306,16 @@ const BASE_TILES = TILES.map((t) => ({ ...t }));
 // 兩張地圖：經典台北（78 格一圈）、新台北岔路（128 格，有路口和捷徑，資料在 src/newmap.js）
 // ROUTE.next[i]／ROUTE.prev[i]：從第 i 格順向／逆向走一步可以到的格子（路口有兩個，第一個是預設）
 // =====================================================================
+// 新地圖的路口、捷徑數量（照地圖資料算，地圖重排也不用改文字）
+const NEW_MAP_INFO = (() => {
+  const outer = NEW_MAP.tiles.filter((t) => t.loop === 'outer').length;
+  const shorts = new Set(NEW_MAP.tiles.map((t) => t.loop).filter((l) => l !== 'outer')).size;
+  const letters = Object.keys(NEW_MAP.junctions).sort();
+  return { outer, shorts, junctions: `${letters[0]}～${letters[letters.length - 1]}`, junctionCount: letters.length };
+})();
 const MAP_OPTIONS = [
   { key: 'classic', name: '經典台北', note: '一圈 78 格・經過起點領 $400' },
-  { key: 'taipei2', name: '新台北（岔路）', note: '外圈 112 格＋兩條捷徑・沒有起點，每 3 回合發小額捐款' },
+  { key: 'taipei2', name: '新台北（岔路）', note: `外圈 ${NEW_MAP_INFO.outer} 格＋${NEW_MAP_INFO.shorts} 條捷徑・沒有起點，每 3 回合發小額捐款` },
 ];
 let CURRENT_MAP = 'classic';
 const ROUTE = { next: [], prev: [], spawn: [] };
