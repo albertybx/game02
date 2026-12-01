@@ -8,6 +8,18 @@ HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 src = open('net.py').read().split('# 畫')[0]   # 只要地形和路線，不要畫圖
 g = {}; exec(src, g)
 cells = g['cells']; A, B, C, D = g['A'], g['B'], g['C'], g['Dj']
+# ---- 2026-12-01 使用者要求的地形修改 ----
+# 1) 社子島（士林）和大同西邊補幾塊陸地（基隆河改道後，原本河口的地也補回來）
+for p in [(12, 13), (14, 13), (15, 13), (13, 14), (14, 14), (15, 14), (16, 14), (17, 13)]: cells[p] = '士林區'
+# 2) 萬華、大同西邊：離路 2 格以上、在路左邊（畫面左側）的多餘陸地拿掉，外面直接是淡水河
+_route = set(g['outer1'] + g['outer2'] + g['outer3'])
+for (c, r), v in list(cells.items()):
+    if v in ('萬華區', '大同區'):
+        near = min(_route, key=lambda q: abs(q[0] - c) + abs(q[1] - r))
+        if abs(near[0] - c) + abs(near[1] - r) >= 2 and (c - r) < (near[0] - near[1]):
+            del cells[(c, r)]
+# 大同西邊補的幾塊（在拿掉多餘陸地之後才補，才不會又被刪掉）
+for p in [(17, 14), (16, 15), (17, 15), (17, 16), (18, 15)]: cells[p] = '大同區'
 outer = g['outer1'] + g['outer2'][1:] + g['outer3'][1:-1]       # 外圈，0＝原起點
 short1 = g['short'][1:-1]                                          # A→B 捷徑中間 15 格（中山→松山→信義）
 short2 = g['short2'][1:-1]                                         # C→D 捷徑中間 5 格（信義→大安）
@@ -63,6 +75,9 @@ while keelung[-1] != west: keelung.append(back[keelung[-1]])
 keelung = set(keelung)
 # 2026-12-01 起河道固定（keelung.json＝使用者看過、確認的位置），路線再改也不會跟著跑掉
 keelung = {tuple(p) for p in json.load(open('keelung.json'))}
+# 基隆河改從北投西邊的角（關渡）流進淡水河：河南邊原本算北投的格子改成士林（社子）
+for (c, r), v in list(cells.items()):
+    if v == '北投區' and r >= 11: cells[(c, r)] = '士林區'
 # 使用者指定（2026-11-30）：大直橋（成功橋）以東的河道往上移，改成畫面上比較水平的走向
 # （每往右一格就往上一格，畫面上看起來是水平的），一路流到內湖東邊的海岸
 keelung = {p for p in keelung if not (p[0] >= 22 and p[1] == 8)}
