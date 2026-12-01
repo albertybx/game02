@@ -212,14 +212,17 @@ class GameScene extends Phaser.Scene {
       frontier = next;
     }
 
-    this.board = { path, land, inside, lots, park, taken, minC, maxC, minR, maxR, key, district };
+    // 新地圖：台北市外面還有新北的陸地（只是畫面，不能走、沒有區），world＝台北市＋新北
+    const world = new Set(land);
+    if (this.newMap && NEW_MAP.outside) NEW_MAP.outside.forEach(([c, r]) => world.add(key(c, r)));
+    this.board = { path, land, world, inside, lots, park, taken, minC, maxC, minR, maxR, key, district };
   }
 
   // 把收集到的「不會動的地面」畫進一張大圖，然後刪掉原本的一百多個小物件
   bakeStatic() {
     const list = this.staticParts || [];
     if (!list.length) return;
-    const pts = [...this.board.land].map((k) => { const [c, r] = k.split(',').map(Number); return this.iso(c, r); });
+    const pts = [...this.board.world].map((k) => { const [c, r] = k.split(',').map(Number); return this.iso(c, r); });
     const x0 = Math.floor(Math.min(...pts.map((q) => q.x)) - ISO_W);
     const y0 = Math.floor(Math.min(...pts.map((q) => q.y)) - ISO_H);
     const w = Math.ceil(Math.max(...pts.map((q) => q.x)) + ISO_W - x0);
@@ -375,7 +378,8 @@ class GameScene extends Phaser.Scene {
   // 找出陸地的外框（含河岸），把轉角修圓。道路格子的角不動，路面才不會懸在水上。
   roundCoast() {
     if (this.coastLoops) return this.coastLoops;
-    const { land, key } = this.board;
+    const { key } = this.board;
+    const land = this.board.world; // 新地圖：台北市＋外面的新北，只有河和最外圍是岸
     const road = new Set(this.board.path.map((c) => key(c.col, c.row))); // 道路格子的角不動
     // 菱形四個角在「半格座標」上的位置：上(c-.5,r-.5) 右(c+.5,r-.5) 下(c+.5,r+.5) 左(c-.5,r+.5)
     const corner = (c, r, k) => [[2 * c - 1, 2 * r - 1], [2 * c + 1, 2 * r - 1], [2 * c + 1, 2 * r + 1], [2 * c - 1, 2 * r + 1]][k];
@@ -428,7 +432,7 @@ class GameScene extends Phaser.Scene {
   }
 
   drawRoundGround() {
-    const { land, key, district } = this.board;
+    let { land, key, district } = this.board;
     const loops = this.roundCoast();
     // 1) 懸崖：外框上朝下（朝向畫面前方）的線段往下長出 40 像素的土牆
     const sides = this.keepStatic(this.add.graphics().setDepth(-950));
@@ -451,6 +455,8 @@ class GameScene extends Phaser.Scene {
     const W = Math.ceil(Math.max(...all.map((q) => q.x))) + 2 - x0, H = Math.ceil(Math.max(...all.map((q) => q.y))) + 2 - y0;
     // 要鋪草的格子：陸地＋旁邊的水（圓弧凹進去的地方會用到一點點）
     const cells = new Map();
+    const taipei = land;
+    land = this.board.world; // 外面新北的格子也鋪草地（沒有區的顏色）
     for (const k of land) cells.set(k, district.get(k));
     for (const k of land) {
       const [c, r] = k.split(',').map(Number);
@@ -500,6 +506,17 @@ class GameScene extends Phaser.Scene {
         ctx.restore();
         tex.refresh();
         this.keepStatic(this.add.image(x0 + bx, y0 + by, tk).setOrigin(0).setDepth(-899));
+      }
+    }
+    // 3) 台北市的市界：台北市的格子旁邊是新北（不是河）就畫一條線
+    const edgeG = this.keepStatic(this.add.graphics().setDepth(-845));
+    edgeG.lineStyle(4, 0xffffff, 0.85);
+    for (const k of taipei) {
+      const [c, r] = k.split(',').map(Number);
+      const { x, y } = this.iso(c, r);
+      const T = { x, y: y - ISO_H / 2 }, R = { x: x + ISO_W / 2, y }, B = { x, y: y + ISO_H / 2 }, L = { x: x - ISO_W / 2, y };
+      for (const [a, b, nk] of [[L, T, key(c - 1, r)], [T, R, key(c, r - 1)], [R, B, key(c + 1, r)], [B, L, key(c, r + 1)]]) {
+        if (this.board.world.has(nk) && !taipei.has(nk)) edgeG.lineBetween(a.x, a.y, b.x, b.y);
       }
     }
   }
