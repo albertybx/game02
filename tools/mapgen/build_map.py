@@ -189,15 +189,59 @@ for i, p in enumerate(pos):
     if i in quiz: t['quizSlot'] = True
     tiles.append(t)
 land = sorted([c, r, v] for (c, r), v in cells.items() if (c, r) not in keelung)
+
+# ---------- 台北市外面：新北的陸地、淡水河（新店溪）、基隆河往外流的部分（2026-12-01 使用者要求）----------
+# 不是海了：台北市四周都是新北的陸地（同樣的綠色），只用市界線分開。河是陸地中間的水道。
+TP = {(c, r) for c, r, v in land}
+M = 8                                                   # 台北市外面要鋪幾格新北
+cmin = min(c for c, r in TP) - M; cmax = max(c for c, r in TP) + M
+rmin = min(r for c, r in TP) - M; rmax = max(r for c, r in TP) + M
+world = {(c, r) for c in range(cmin, cmax + 1) for r in range(rmin, rmax + 1)}
+sx = lambda p: p[0] - p[1]; sy = lambda p: p[0] + p[1]   # 畫面上的左右、上下
+# 每一個畫面高度，台北市最左邊在哪裡
+left = {}
+for p in TP: left[sy(p)] = min(left.get(sy(p), 99), sx(p))
+# 離台北市 1～2 格、又在台北市左邊的格子 → 淡水河（新店溪）的河道
+dd = {p: 0 for p in TP}; fr = list(TP)
+for d in (1, 2):
+    nxt_ = []
+    for p in fr:
+        for q in nb4(*p):
+            if q not in dd: dd[q] = d; nxt_.append(q)
+    fr = nxt_
+KUANDU = (10, 10)                                       # 關渡：基隆河流進淡水河的地方
+tam = {q for q, d in dd.items() if d in (1, 2) and q not in keelung and sy(KUANDU) - 1 <= sy(q) <= max(left)
+       and sx(q) < min([left.get(sy(q) + k, 99) for k in (-1, 0, 1)])}
+# 從關渡往左上流出去（淡水河出海口方向），2 格寬
+c, r = KUANDU
+while (c, r) in world:
+    tam |= {(c, r), (c, r + 1)}; c -= 1
+# 從最下面（文山西南邊）往畫面下方流進新北（新店溪上游），2 格寬
+low = max(tam, key=lambda p: (sy(p), -sx(p)))
+c, r = low
+while (c, r) in world:
+    tam |= {(c, r), (c - 1, r)}; c, r = (c + 1, r) if (c + r) % 2 == 0 else (c, r + 1)
+tam -= TP
+# 基隆河東邊往右流出台北市（汐止方向）：每往右一格就往上一格（畫面上是水平的）
+kext = set()
+c, r = max(keelung, key=lambda p: sx(p))
+while (c, r) in world:
+    if (c, r) not in TP: kext.add((c, r))
+    c += 1
+    if (c, r) in world and (c, r) not in TP: kext.add((c, r))
+    r -= 1
+tamsui = tam
+outside = sorted(map(list, world - TP - tam - kext - keelung))
 out = {
     'about': '新台北岔路地圖。col/row 是斜角地圖的格子座標（畫面 x=(col-row)*64, y=(col+row)*32）。'
              'next＝順向的下一格、prev＝逆向的下一格；路口有兩個，第一個是預設（外圈繼續外圈）。'
              f'loop：outer 外圈 {NO} 格（id 0～{NO-1} 照順序）、short1 路口A→B 捷徑、short2 路口C→D 捷徑、short3 路口F→E 捷徑（中正→中山）。'
              'type 的 road 是一般路格（原起點、橋）。quizSlot＝勾選英文挑戰時換成英文挑戰的格子。'
-             'land＝陸地格子（含區），rivers＝河水格子（不能走）。',
+             'land＝台北市的陸地格子（含區），outside＝外面新北的陸地，rivers＝河水格子（不能走）。',
     'junctions': jx, 'spawn': spawn, 'tiles': tiles,
-    'rivers': {'基隆河': sorted(map(list, keelung)), '淡水河': sorted(map(list, tamsui))},
+    'rivers': {'基隆河': sorted(map(list, keelung | kext)), '淡水河': sorted(map(list, tamsui))},
     'land': land,
+    'outside': outside,  # 台北市外面的新北陸地（沒有區、不能走，只是畫面）
 }
 json.dump(out, open('new_map.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 cnt = collections.Counter(typ)
