@@ -320,7 +320,12 @@ const MAP_OPTIONS = [
 let CURRENT_MAP = 'classic';
 const ROUTE = { next: [], prev: [], spawn: [] };
 // 一般路格的名字：照「是不是橋、在哪一區」取名（地圖重排、格子編號變了也不用改）
-const roadName = (m) => (m.bridge ? (['內湖區', '南港區'].includes(m.district) ? '成功橋' : '大直橋') : '凱達格蘭大道');
+const roadName = (m) => {
+  if (!m.bridge) return '凱達格蘭大道';
+  if (['內湖區', '南港區'].includes(m.district)) return '成功橋';
+  if (['北投區', '士林區'].includes(m.district)) return '百齡橋';
+  return '大直橋';
+};
 const TILE_TEMPLATES = {
   chance: { type: 'chance', name: '機會', icon: 'chance' },
   fate: { type: 'fate', name: '命運', icon: 'ballot' },
