@@ -683,7 +683,7 @@ class GameScene extends Phaser.Scene {
 
   // ---------- 新台北地圖的山 ----------
   // 陽明山（北投、士林北邊）、內湖南港信義的丘陵、文山的茶園。
-  // 只放在「離路 2 格以上、沒有空地建築」的草地，而且山不能擋到後面的路和建築。
+  // 只放在沒有路、空地建築的草地，而且山不能擋到後面的路和建築。
   drawMountains() {
     this.mountainRects = [];
     if (!this.newMap || !this.textures.exists('mtn_hill_1')) return;
@@ -701,16 +701,21 @@ class GameScene extends Phaser.Scene {
     const far = new Set();
     for (const k of land) {
       const [c, r] = k.split(',').map(Number);
-      let ok = !taken.has(k);
-      for (const p of path) if (Math.abs(p.col - c) + Math.abs(p.row - r) < 2) { ok = false; break; }
+      const ok = !taken.has(k); // 路、空地、公園以外的草地都可以放（下面會再檢查山有沒有擋到東西）
       if (ok) far.add(k);
     }
     const used = new Set();
     const rnd = new Phaser.Math.RandomDataGenerator(['mountains']);
-    const kinds = { yangming: [['yangming_1', 3], ['yangming_2', 2]], hill: [['hill_1', 2], ['hill_2', 2], ['hill_3', 2]], tea: [['tea_1', 2]] };
+    const kinds = {
+      yangming: [['yangming_1', 3], ['yangming_2', 2], ['hill_1', 1], ['yangming_2', 1]],
+      hill: [['hill_1', 2], ['hill_2', 2], ['hill_3', 2], ['hill_3', 1], ['hill_2', 1]],
+      tea: [['tea_1', 2], ['tea_1', 1]],
+    };
+    const tints = MAP_STYLE.tints || DISTRICT_TINTS;
+    const TALL = 1.3; // 山畫高一點（上下拉長）
     const takenPts = [...taken].map((k) => { const [c, r] = k.split(',').map(Number); return this.iso(c, r); });
     const cellsList = [...far].map((k) => k.split(',').map(Number)).sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || (a[0] - b[0]));
-    for (const N of [3, 2]) {
+    for (const N of [3, 2, 1]) {
       for (const [c0, r0] of cellsList) {
         const zone = zoneOf(c0, r0);
         if (!zone) continue;
@@ -728,12 +733,16 @@ class GameScene extends Phaser.Scene {
         const cen = this.iso(c0 + (N - 1) / 2, r0 + (N - 1) / 2);
         const w = N * ISO_W, sc = w / src.width;
         const a = (MOUNTAIN_ANCHORS[name] ?? 0.75);
-        const top = cen.y - a * src.height * sc, bottom = cen.y + (1 - a) * src.height * sc;
+        const top = cen.y - a * src.height * sc * TALL, bottom = cen.y + (1 - a) * src.height * sc * TALL;
         // 山的範圍裡（山腳以上）不能有路、空地、公園，免得擋住
         const hides = takenPts.some((q) => q.x > cen.x - w / 2 + 16 && q.x < cen.x + w / 2 - 16 && q.y > top && q.y < cen.y + 8);
         if (hides) continue;
         for (let dc = 0; dc < N; dc++) for (let dr = 0; dr < N; dr++) { used.add(key(c0 + dc, r0 + dr)); taken.add(key(c0 + dc, r0 + dr)); }
-        this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc).setDepth(bottom - 2));
+        const m = this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc, sc * TALL).setDepth(bottom - 2));
+        // 山也蓋一層該區的顏色（跟地面一樣的做法），顏色才不會跟旁邊的草地差太多
+        const tc = tints[district.get(key(c0 + Math.floor(N / 2), r0 + Math.floor(N / 2)))];
+        if (tc !== undefined) this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc, sc * TALL)
+          .setTint(tc).setTintMode(Phaser.TintModes.FILL).setAlpha(MAP_STYLE.tintAlpha).setDepth(m.depth + 0.01));
         this.mountainRects.push({ x0: cen.x - w / 2, x1: cen.x + w / 2, y0: top, y1: cen.y });
       }
     }
