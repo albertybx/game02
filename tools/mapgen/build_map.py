@@ -13,11 +13,14 @@ short1 = g['short'][1:-1]                                          # A→B 捷�
 short2 = g['short2'][1:-1]                                         # C→D 捷徑中間 5 格（信義→大安）
 assert len(set(outer)) == len(outer)
 NO = len(outer)  # 外圈格數
-pos = outer + short1 + short2
+# 2026-12-01 使用者要求：中山區中下半段加一條路接到中正（路口 F 在外圈中正、路口 E 在 A→B 捷徑上）
+Fj, Ej = (22, 21), (24, 14)
+short3 = g['chain']([Fj, (24, 21), Ej], [True, False])[1:-1]       # F→E 捷徑中間（中正→中山中下半段）
+pos = outer + short1 + short2 + short3
 idx = {p: i for i, p in enumerate(pos)}
 assert len(idx) == len(pos), '路線有重疊'
 N = len(pos)
-jx = {'A': idx[A], 'B': idx[B], 'C': idx[C], 'D': idx[D]}
+jx = {'A': idx[A], 'B': idx[B], 'C': idx[C], 'D': idx[D], 'E': idx[Ej], 'F': idx[Fj]}
 
 # ---------- 河 ----------
 road = set(pos)
@@ -87,7 +90,7 @@ tamsui -= road
 
 # ---------- 每格的區 ----------
 dist = [cells[p] for p in pos]
-loop = ['outer'] * NO + ['short1'] * len(short1) + ['short2'] * len(short2)
+loop = ['outer'] * NO + ['short1'] * len(short1) + ['short2'] * len(short2) + ['short3'] * len(short3)
 
 # ---------- 下一格（順向）／上一格（逆向）----------
 nxt = [[] for _ in range(N)]; prv = [[] for _ in range(N)]
@@ -98,6 +101,7 @@ def chain(ids, s, e):
     for a, b in zip(seq, seq[1:]): link(a, b)
 chain([idx[p] for p in short1], jx['A'], jx['B'])
 chain([idx[p] for p in short2], jx['C'], jx['D'])
+chain([idx[p] for p in short3], jx['F'], jx['E'])
 # 第一個是預設方向（外圈繼續外圈）
 
 # ---------- 格子種類 ----------
@@ -105,7 +109,7 @@ typ = [None] * N
 typ[0] = 'road'                       # 原起點：一般格
 for p in bridges: typ[idx[p]] = 'road'  # 橋：一般格
 JUNC = set(jx.values())
-for d, j in zip(['chance', 'fate', 'chance', 'fate'], ['A', 'B', 'C', 'D']): typ[jx[j]] = d
+for d, j in zip(['chance', 'fate', 'chance', 'fate', 'fate', 'chance'], ['A', 'B', 'C', 'D', 'E', 'F']): typ[jx[j]] = d
 
 def far_pick(cands, k, fixed=()):
     """在 cands 裡挑 k 個，彼此（和 fixed）在路線上盡量離遠一點"""
@@ -122,7 +126,8 @@ def far_pick(cands, k, fixed=()):
 # 每區 3 塊空地＋1 位里長，平均分散在那一區的路上
 for d in sorted(set(dist)):
     if d == '松山區': continue
-    ids = [i for i in range(N) if dist[i] == d and typ[i] is None and loop[i] == 'outer']
+    ids = [i for i in range(N) if dist[i] == d and typ[i] is None and loop[i] in (('outer', 'short3') if d == '中山區' else ('outer',))]
+    # 中山：外圈的放在前面、新路（short3）的放在後面 → 里長在外圈，2 塊空地在中山中下半段的新路上
     n = len(ids)
     # 均勻取 4 格：第 1、3 格當里長以外……直接照位置等分
     picks = [ids[round((k + 0.5) * n / 4 - 0.5)] for k in range(4)]
@@ -172,7 +177,7 @@ land = sorted([c, r, v] for (c, r), v in cells.items() if (c, r) not in keelung)
 out = {
     'about': '新台北岔路地圖。col/row 是斜角地圖的格子座標（畫面 x=(col-row)*64, y=(col+row)*32）。'
              'next＝順向的下一格、prev＝逆向的下一格；路口有兩個，第一個是預設（外圈繼續外圈）。'
-             f'loop：outer 外圈 {NO} 格（id 0～{NO-1} 照順序）、short1 路口A→B 捷徑、short2 路口C→D 捷徑。'
+             f'loop：outer 外圈 {NO} 格（id 0～{NO-1} 照順序）、short1 路口A→B 捷徑、short2 路口C→D 捷徑、short3 路口F→E 捷徑（中正→中山）。'
              'type 的 road 是一般路格（原起點、橋）。quizSlot＝勾選英文挑戰時換成英文挑戰的格子。'
              'land＝陸地格子（含區），rivers＝河水格子（不能走）。',
     'junctions': jx, 'spawn': spawn, 'tiles': tiles,
