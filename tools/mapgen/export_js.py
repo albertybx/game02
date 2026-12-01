@@ -4,7 +4,7 @@
 import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 d = json.load(open(os.path.join(ROOT, 'tools/mapgen/new_map.json'), encoding='utf-8'))
-tiles = [{k: t[k] for k in ('col', 'row', 'type', 'district', 'loop', 'next', 'prev') if k in t} | ({'junction': t['junction']} if t.get('junction') else {}) | ({'quiz': True} if t.get('quizSlot') else {}) for t in d['tiles']]
+tiles = [{k: t[k] for k in ('col', 'row', 'type', 'district', 'loop', 'next', 'prev') if k in t} | ({'junction': t['junction']} if t.get('junction') else {}) | ({'quiz': True} if t.get('quizSlot') else {}) | ({'bridge': t['bridge']} if t.get('bridge') else {}) for t in d['tiles']]
 out = {'junctions': d['junctions'], 'spawn': d['spawn'], 'tiles': tiles, 'land': d['land'], 'rivers': d['rivers']}
 with open(os.path.join(ROOT, 'src/newmap.js'), 'w', encoding='utf-8') as f:
     f.write('// 新台北岔路地圖（自動產生，不要手改）：python3 tools/mapgen/export_js.py\n')

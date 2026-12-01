@@ -308,11 +308,12 @@ const BASE_TILES = TILES.map((t) => ({ ...t }));
 // =====================================================================
 const MAP_OPTIONS = [
   { key: 'classic', name: '經典台北', note: '一圈 78 格・經過起點領 $400' },
-  { key: 'taipei2', name: '新台北（岔路）', note: '外圈 108 格＋兩條捷徑・沒有起點，每 3 回合發小額捐款' },
+  { key: 'taipei2', name: '新台北（岔路）', note: '外圈 112 格＋兩條捷徑・沒有起點，每 3 回合發小額捐款' },
 ];
 let CURRENT_MAP = 'classic';
 const ROUTE = { next: [], prev: [], spawn: [] };
-const NEW_MAP_ROADS = { 0: '凱達格蘭大道', 24: '大直橋', 52: '成功橋' }; // 一般路格的名字
+// 一般路格的名字：照「是不是橋、在哪一區」取名（地圖重排、格子編號變了也不用改）
+const roadName = (m) => (m.bridge ? (['內湖區', '南港區'].includes(m.district) ? '成功橋' : '大直橋') : '凱達格蘭大道');
 const TILE_TEMPLATES = {
   chance: { type: 'chance', name: '機會', icon: 'chance' },
   fate: { type: 'fate', name: '命運', icon: 'ballot' },
@@ -330,7 +331,7 @@ function buildNewMapTiles(quiz) {
     let t;
     if (m.type === 'property') t = { type: 'property', name: `${m.district.replace('區', '')}空地`, price: price[`${m.district}property`], district: m.district };
     else if (m.type === 'chief') t = { type: 'chief', name: `${m.district}里長`, icon: 'chief', price: price[`${m.district}chief`], district: m.district };
-    else if (m.type === 'road') t = { type: 'road', name: NEW_MAP_ROADS[i] || '道路' };
+    else if (m.type === 'road') t = { type: 'road', name: roadName(m) };
     else t = { ...TILE_TEMPLATES[m.type] };
     if (quiz && m.quiz) t = { ...QUIZ_TILE };
     t.area = m.district; // 這一格在哪一區（只有空地、里長的 district 算地盤）
