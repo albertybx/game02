@@ -19,6 +19,7 @@ class TitleScene extends Phaser.Scene {
     for (const [key, path] of Object.entries(BUILDING_IMAGES)) this.load.image(`bld_${key}`, stylePath(path) + v);
     if (MAP_STYLE.ground) this.load.image('style_ground', MAP_STYLE.ground.image + v); // 風格 5：整張地面圖
     (MAP_STYLE.trees || []).forEach(([key, path]) => this.load.image(key, path + v)); // 風格 7：自己的一套樹
+    for (const [key, path] of Object.entries(MOUNTAIN_IMAGES)) this.load.image(`mtn_${key}`, path + v); // 新台北地圖的山
     CHARACTERS.forEach((ch, i) => { if (ch.image) this.load.image(`charsrc${i}`, ch.image + v); });
     GENERALS.forEach((g) => this.load.image(`genimg${g.id}`, g.image + v));
     this.load.on('loaderror', (file) => console.warn('圖片載入失敗：', file.src));

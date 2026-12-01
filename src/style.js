@@ -150,3 +150,13 @@ const STYLE8_SQUASH = {
 };
 MAP_STYLES[8] = { ...MAP_STYLES[7], fullTileBuildings: true, buildingAnchors: STYLE8_ANCHORS, buildingSquash: STYLE8_SQUASH }; // 里長、停車場、服務處的圖都有整塊地基，放大到跟地標一樣鋪滿一格
 const MAP_STYLE = MAP_STYLES[STYLE];
+// 新台北地圖的山（Codex 畫的「層次版」山，一座一張；程式放到台北市裡離路遠的空草地）
+// [圖, 山腳左右兩角在圖片高度的哪裡（0＝最上、1＝最下）]
+const MOUNTAIN_IMAGES = {
+  yangming_1: 'assets/mountains/yangming_1.png', // 陽明山大山（有硫磺煙）
+  yangming_2: 'assets/mountains/yangming_2.png', // 陽明山中山
+  hill_1: 'assets/mountains/hill_1.png',         // 內湖、南港的丘陵
+  hill_2: 'assets/mountains/hill_2.png',
+  hill_3: 'assets/mountains/hill_3.png',         // 象山、四獸山的小山頭
+  tea_1: 'assets/mountains/tea_1.png',           // 文山貓空的茶園
+};

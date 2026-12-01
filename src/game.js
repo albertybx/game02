@@ -90,6 +90,7 @@ class GameScene extends Phaser.Scene {
     this.drawOutlines();
     TILES.forEach((t, i) => this.refreshTile(i));
     this.stationIcons = [];
+    this.drawMountains();
     this.drawTrees();
     this.bakeStatic();
     this.createTokens();
@@ -680,6 +681,64 @@ class GameScene extends Phaser.Scene {
     });
   }
 
+  // ---------- 新台北地圖的山 ----------
+  // 陽明山（北投、士林北邊）、內湖南港信義的丘陵、文山的茶園。
+  // 只放在「離路 2 格以上、沒有空地建築」的草地，而且山不能擋到後面的路和建築。
+  drawMountains() {
+    this.mountainRects = [];
+    if (!this.newMap || !this.textures.exists('mtn_hill_1')) return;
+    const { land, taken, key, district, path } = this.board;
+    const pathTop = {}; // 每區的路最上面（畫面上）在哪
+    path.forEach((p) => { const d = district.get(key(p.col, p.row)); pathTop[d] = Math.min(pathTop[d] ?? 1e9, p.col + p.row); });
+    const zoneOf = (c, r) => {
+      const d = district.get(key(c, r));
+      if ((d === '北投區' || d === '士林區') && c + r <= Math.min(pathTop['北投區'], pathTop['士林區']) - 2) return 'yangming';
+      if (d === '內湖區' || d === '南港區' || d === '信義區') return 'hill';
+      if (d === '文山區') return 'tea';
+      return null;
+    };
+    // 離路的距離
+    const far = new Set();
+    for (const k of land) {
+      const [c, r] = k.split(',').map(Number);
+      let ok = !taken.has(k);
+      for (const p of path) if (Math.abs(p.col - c) + Math.abs(p.row - r) < 2) { ok = false; break; }
+      if (ok) far.add(k);
+    }
+    const used = new Set();
+    const rnd = new Phaser.Math.RandomDataGenerator(['mountains']);
+    const kinds = { yangming: [['yangming_1', 3], ['yangming_2', 2]], hill: [['hill_1', 2], ['hill_2', 2], ['hill_3', 2]], tea: [['tea_1', 2]] };
+    const takenPts = [...taken].map((k) => { const [c, r] = k.split(',').map(Number); return this.iso(c, r); });
+    const cellsList = [...far].map((k) => k.split(',').map(Number)).sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || (a[0] - b[0]));
+    for (const N of [3, 2]) {
+      for (const [c0, r0] of cellsList) {
+        const zone = zoneOf(c0, r0);
+        if (!zone) continue;
+        const opts = kinds[zone].filter(([, n]) => n === N);
+        if (!opts.length) continue;
+        let ok = true;
+        for (let dc = 0; dc < N && ok; dc++) for (let dr = 0; dr < N; dr++) {
+          const k = key(c0 + dc, r0 + dr);
+          if (!far.has(k) || used.has(k) || zoneOf(c0 + dc, r0 + dr) !== zone) { ok = false; break; }
+        }
+        if (!ok) continue;
+        const [name] = opts[rnd.between(0, opts.length - 1)];
+        const tex = `mtn_${name}`;
+        const src = this.textures.get(tex).getSourceImage();
+        const cen = this.iso(c0 + (N - 1) / 2, r0 + (N - 1) / 2);
+        const w = N * ISO_W, sc = w / src.width;
+        const a = (MOUNTAIN_ANCHORS[name] ?? 0.75);
+        const top = cen.y - a * src.height * sc, bottom = cen.y + (1 - a) * src.height * sc;
+        // 山的範圍裡（山腳以上）不能有路、空地、公園，免得擋住
+        const hides = takenPts.some((q) => q.x > cen.x - w / 2 + 16 && q.x < cen.x + w / 2 - 16 && q.y > top && q.y < cen.y + 8);
+        if (hides) continue;
+        for (let dc = 0; dc < N; dc++) for (let dr = 0; dr < N; dr++) { used.add(key(c0 + dc, r0 + dr)); taken.add(key(c0 + dc, r0 + dr)); }
+        this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc).setDepth(bottom - 2));
+        this.mountainRects.push({ x0: cen.x - w / 2, x1: cen.x + w / 2, y0: top, y1: cen.y });
+      }
+    }
+  }
+
   drawTrees() {
     if (this.groundImage) return; // 風格 5：樹畫在整張地面圖裡
     const { land, inside, taken, key } = this.board;
@@ -698,7 +757,10 @@ class GameScene extends Phaser.Scene {
       const n = rnd.between(1, 2);
       for (let m = 0; m < n; m++) {
         const { x, y } = this.iso(col, row);
-        this.drawTree(x + rnd.between(-26, 26), y + rnd.between(-8, 8), rnd);
+        const tx = x + rnd.between(-26, 26), ty = y + rnd.between(-8, 8);
+        // 新地圖：山後面（被山擋住的地方）不種樹，免得樹浮在山上
+        if (this.mountainRects && this.mountainRects.some((m) => tx > m.x0 && tx < m.x1 && ty > m.y0 && ty < m.y1)) continue;
+        this.drawTree(tx, ty, rnd);
       }
     }
   }
