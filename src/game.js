@@ -690,8 +690,23 @@ class GameScene extends Phaser.Scene {
     const { land, taken, key, district, path } = this.board;
     const pathTop = {}; // 每區的路最上面（畫面上）在哪
     path.forEach((p) => { const d = district.get(key(p.col, p.row)); pathTop[d] = Math.min(pathTop[d] ?? 1e9, p.col + p.row); });
+    // 離台北市邊界（外面的新北、河）幾格：東邊、南邊的山只放在靠邊界的地方，市區留給空地和路
+    const edge = new Map(); let fr = [];
+    for (const k of land) {
+      const [c, r] = k.split(',').map(Number);
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => !land.has(key(c + dc, r + dr)))) { edge.set(k, 1); fr.push([c, r]); }
+    }
+    for (let d = 2; d <= 3; d++) {
+      const nx = [];
+      for (const [c, r] of fr) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = key(c + dc, r + dr);
+        if (land.has(k) && !edge.has(k)) { edge.set(k, d); nx.push([c + dc, r + dr]); }
+      }
+      fr = nx;
+    }
     const zoneOf = (c, r) => {
       const d = district.get(key(c, r));
+      if ((d === '內湖區' || d === '南港區' || d === '信義區' || d === '文山區') && !edge.has(key(c, r))) return null;
       if ((d === '北投區' || d === '士林區') && c + r <= Math.min(pathTop['北投區'], pathTop['士林區']) - 2) return 'yangming';
       if (d === '內湖區' || d === '南港區' || d === '信義區') return 'hill';
       if (d === '文山區') return 'tea';
