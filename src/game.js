@@ -686,6 +686,7 @@ class GameScene extends Phaser.Scene {
   // 只放在沒有路、空地建築的草地，而且山不能擋到後面的路和建築。
   drawMountains() {
     this.mountainRects = [];
+    this.mountainOnce = new Set();
     if (!this.newMap || !this.textures.exists('mtn_hill_1')) return;
     const { land, taken, key, district, path } = this.board;
     const pathTop = {}; // 每區的路最上面（畫面上）在哪
@@ -722,7 +723,7 @@ class GameScene extends Phaser.Scene {
     const used = new Set();
     const rnd = new Phaser.Math.RandomDataGenerator(['mountains']);
     const kinds = {
-      yangming: [['yangming_1', 3], ['yangming_2', 2], ['hill_1', 1], ['yangming_2', 1]],
+      yangming: [['yangming_1', 3], ['yangming_2', 3], ['yangming_3', 3], ['yangming_3', 2], ['hill_1', 1], ['yangming_3', 1]],
       hill: [['hill_1', 2], ['hill_2', 2], ['hill_3', 2], ['hill_3', 1], ['hill_2', 1]],
       tea: [['tea_1', 2], ['tea_1', 1]],
     };
@@ -734,7 +735,11 @@ class GameScene extends Phaser.Scene {
       for (const [c0, r0] of cellsList) {
         const zone = zoneOf(c0, r0);
         if (!zone) continue;
-        const opts = kinds[zone].filter(([, n]) => n === N);
+        // 文化大學（yangming_1）和擎天崗的牛（yangming_2）整張地圖各只放一次，先放
+        const once = ['yangming_1', 'yangming_2'];
+        let opts = kinds[zone].filter(([nm, n]) => n === N && !(once.includes(nm) && this.mountainOnce?.has(nm)));
+        const first = opts.filter(([nm]) => once.includes(nm));
+        if (first.length) opts = [first[0]];
         if (!opts.length) continue;
         let ok = true;
         for (let dc = 0; dc < N && ok; dc++) for (let dr = 0; dr < N; dr++) {
@@ -743,6 +748,7 @@ class GameScene extends Phaser.Scene {
         }
         if (!ok) continue;
         const [name] = opts[rnd.between(0, opts.length - 1)];
+        if (!this.textures.exists(`mtn_${name}`)) continue;
         const tex = `mtn_${name}`;
         const src = this.textures.get(tex).getSourceImage();
         const cen = this.iso(c0 + (N - 1) / 2, r0 + (N - 1) / 2);
@@ -753,6 +759,7 @@ class GameScene extends Phaser.Scene {
         // 山的範圍裡（山腳以上）不能有路、空地、公園，免得擋住
         const hides = takenPts.some((q) => q.x > cen.x - w / 2 + 16 && q.x < cen.x + w / 2 - 16 && q.y > top && q.y < cen.y + 8);
         if (hides) continue;
+        (this.mountainOnce = this.mountainOnce || new Set()).add(name);
         for (let dc = 0; dc < N; dc++) for (let dr = 0; dr < N; dr++) { used.add(key(c0 + dc, r0 + dr)); taken.add(key(c0 + dc, r0 + dr)); }
         const m = this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc, sc * tall).setDepth(bottom - 2));
         // 山也蓋一層該區的顏色（跟地面一樣的做法），顏色才不會跟旁邊的草地差太多
