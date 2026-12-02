@@ -163,4 +163,4 @@ const MOUNTAIN_IMAGES = {
   tea_1: 'assets/mountains/tea_1.png',           // 文山貓空的茶園
 };
 // 山腳左右兩角（最寬的那一排）在圖片高度的位置，用來對齊地磚
-const MOUNTAIN_ANCHORS = {yangming_3: 0.735, yangming_1: 0.743, yangming_2: 0.736, hill_1: 0.773, hill_2: 0.759, hill_3: 0.754, tea_1: 0.768};
+const MOUNTAIN_ANCHORS = {yangming_4: 0.735, yangming_3: 0.735, yangming_1: 0.743, yangming_2: 0.736, hill_1: 0.773, hill_2: 0.759, hill_3: 0.754, tea_1: 0.768};
