@@ -161,6 +161,7 @@ const MOUNTAIN_IMAGES = {
   hill_2: 'assets/mountains/hill_2.png',
   hill_3: 'assets/mountains/hill_3.png',         // 象山、四獸山的小山頭
   tea_1: 'assets/mountains/tea_1.png',           // 文山貓空的茶園
+  tea_2: 'assets/mountains/tea_2.png',           // 貓空茶園＋纜車（只放一次）
 };
 // 山腳左右兩角（最寬的那一排）在圖片高度的位置，用來對齊地磚
 const MOUNTAIN_ANCHORS = {yangming_4: 0.735, yangming_3: 0.735, yangming_1: 0.743, yangming_2: 0.736, hill_1: 0.672, hill_2: 0.636, hill_3: 0.619, tea_1: 0.674};

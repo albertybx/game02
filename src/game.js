@@ -695,7 +695,8 @@ class GameScene extends Phaser.Scene {
     const edge = new Map(); let fr = [];
     for (const k of land) {
       const [c, r] = k.split(',').map(Number);
-      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => !land.has(key(c + dc, r + dr)))) { edge.set(k, 1); fr.push([c, r]); }
+      // 只算跟外面新北相接的邊（基隆河兩岸是平原，不放山）
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => { const nk = key(c + dc, r + dr); return !land.has(nk) && this.board.world.has(nk); })) { edge.set(k, 1); fr.push([c, r]); }
     }
     for (let d = 2; d <= 3; d++) {
       const nx = [];
@@ -725,7 +726,7 @@ class GameScene extends Phaser.Scene {
     const kinds = {
       yangming: [['yangming_1', 3], ['yangming_2', 3], ['yangming_3', 3], ['yangming_3', 2], ['hill_1', 1], ['yangming_3', 1]],
       hill: [['hill_1', 2], ['hill_2', 2], ['hill_3', 2], ['hill_3', 1], ['hill_2', 1]],
-      tea: [['tea_1', 2], ['tea_1', 1]],
+      tea: [['tea_2', 2], ['tea_1', 2], ['tea_1', 1]], // tea_2＝有貓空纜車（只放一次）
     };
     const tints = MAP_STYLE.tints || DISTRICT_TINTS;
     const TALL = 1; // 山的圖本身已經畫高了，不再拉長
@@ -736,7 +737,7 @@ class GameScene extends Phaser.Scene {
         const zone = zoneOf(c0, r0);
         if (!zone) continue;
         // 文化大學（yangming_1）和擎天崗的牛（yangming_2）整張地圖各只放一次，先放
-        const once = ['yangming_1', 'yangming_2'];
+        const once = ['yangming_1', 'yangming_2', 'tea_2'];
         let opts = kinds[zone].filter(([nm, n]) => n === N && !(once.includes(nm) && this.mountainOnce?.has(nm)));
         const first = opts.filter(([nm]) => once.includes(nm));
         if (first.length) opts = [first[0]];
