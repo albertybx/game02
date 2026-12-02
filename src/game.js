@@ -791,8 +791,9 @@ class GameScene extends Phaser.Scene {
         const bottom = cen.y + (1 - a) * src.height * sc;
         const m = this.keepStatic(this.add.image(cen.x, cen.y, 'mtn_tea_2').setOrigin(0.5, a).setScale(sc).setDepth(bottom - 2));
         const tc = tints['文山區'];
+        // 纜車的山顏色疊淡一點，纜車的紅、藍才看得出來
         if (tc !== undefined) this.keepStatic(this.add.image(cen.x, cen.y, 'mtn_tea_2').setOrigin(0.5, a).setScale(sc)
-          .setTint(tc).setTintMode(Phaser.TintModes.FILL).setAlpha(MAP_STYLE.tintAlpha).setDepth(m.depth + 0.01));
+          .setTint(tc).setTintMode(Phaser.TintModes.FILL).setAlpha(MAP_STYLE.tintAlpha * 0.3).setDepth(m.depth + 0.01));
         this.mountainOnce.add('tea_2');
       }
     }
