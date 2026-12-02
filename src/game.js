@@ -755,7 +755,7 @@ class GameScene extends Phaser.Scene {
         const src = this.textures.get(tex).getSourceImage();
         const cen = this.iso(c0 + (N - 1) / 2, r0 + (N - 1) / 2);
         const w = N * ISO_W, sc = w / src.width;
-        const tall = N === 1 ? 0.55 : TALL; // 1 格大的小山頭壓矮一點，才不會像一棵尖尖的樹
+        const tall = N === 1 && name.startsWith('yangming') ? 0.7 : TALL; // 1 格大的陽明山壓矮一點（丘陵本身已經畫得矮了）
         const a = (MOUNTAIN_ANCHORS[name] ?? 0.75);
         const top = cen.y - a * src.height * sc * tall, bottom = cen.y + (1 - a) * src.height * sc * tall;
         // 山的範圍裡（山腳以上）不能有路、空地、公園，免得擋住
