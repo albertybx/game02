@@ -90,6 +90,7 @@ class GameScene extends Phaser.Scene {
     this.drawOutlines();
     TILES.forEach((t, i) => this.refreshTile(i));
     this.stationIcons = [];
+    this.drawMountains();
     this.drawTrees();
     this.bakeStatic();
     this.createTokens();
@@ -680,6 +681,124 @@ class GameScene extends Phaser.Scene {
     });
   }
 
+  // ---------- 新台北地圖的山 ----------
+  // 陽明山（北投、士林北邊）、內湖南港信義的丘陵、文山的茶園。
+  // 只放在沒有路、空地建築的草地，而且山不能擋到後面的路和建築。
+  drawMountains() {
+    this.mountainRects = [];
+    this.mountainOnce = new Set();
+    if (!this.newMap || !this.textures.exists('mtn_hill_1')) return;
+    const { land, taken, key, district, path } = this.board;
+    const pathTop = {}; // 每區的路最上面（畫面上）在哪
+    path.forEach((p) => { const d = district.get(key(p.col, p.row)); pathTop[d] = Math.min(pathTop[d] ?? 1e9, p.col + p.row); });
+    // 離台北市邊界（外面的新北、河）幾格：東邊、南邊的山只放在靠邊界的地方，市區留給空地和路
+    const edge = new Map(); let fr = [];
+    for (const k of land) {
+      const [c, r] = k.split(',').map(Number);
+      // 只算跟外面新北相接的邊（基隆河兩岸是平原，不放山）
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => { const nk = key(c + dc, r + dr); return !land.has(nk) && this.board.world.has(nk); })) { edge.set(k, 1); fr.push([c, r]); }
+    }
+    for (let d = 2; d <= 3; d++) {
+      const nx = [];
+      for (const [c, r] of fr) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = key(c + dc, r + dr);
+        if (land.has(k) && !edge.has(k)) { edge.set(k, d); nx.push([c + dc, r + dr]); }
+      }
+      fr = nx;
+    }
+    const zoneOf = (c, r) => {
+      const d = district.get(key(c, r));
+      if ((d === '內湖區' || d === '南港區' || d === '信義區' || d === '文山區') && !edge.has(key(c, r))) return null;
+      if ((d === '北投區' || d === '士林區') && c + r <= Math.min(pathTop['北投區'], pathTop['士林區']) - 2) return 'yangming';
+      if (d === '內湖區' || d === '南港區' || d === '信義區') return 'hill';
+      if (d === '文山區') return 'tea';
+      return null;
+    };
+    // 離路的距離
+    const far = new Set();
+    for (const k of land) {
+      const [c, r] = k.split(',').map(Number);
+      const ok = !taken.has(k); // 路、空地、公園以外的草地都可以放（下面會再檢查山有沒有擋到東西）
+      if (ok) far.add(k);
+    }
+    const used = new Set();
+    const rnd = new Phaser.Math.RandomDataGenerator(['mountains']);
+    const kinds = {
+      yangming: [['yangming_1', 3], ['yangming_2', 3], ['yangming_3', 3], ['yangming_3', 2], ['hill_1', 1], ['yangming_3', 1]],
+      hill: [['hill_1', 2], ['hill_2', 2], ['hill_3', 2], ['hill_3', 1], ['hill_2', 1]],
+      tea: [['tea_2', 2], ['tea_1', 2], ['tea_1', 1]], // tea_2＝有貓空纜車（只放一次）
+    };
+    const tints = MAP_STYLE.tints || DISTRICT_TINTS;
+    const TALL = 1; // 山的圖本身已經畫高了，不再拉長
+    const takenPts = [...taken].map((k) => { const [c, r] = k.split(',').map(Number); return this.iso(c, r); });
+    const cellsList = [...far].map((k) => k.split(',').map(Number)).sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || (a[0] - b[0]));
+    for (const N of [3, 2, 1]) {
+      for (const [c0, r0] of cellsList) {
+        const zone = zoneOf(c0, r0);
+        if (!zone) continue;
+        // 文化大學（yangming_1）和擎天崗的牛（yangming_2）整張地圖各只放一次，先放
+        const once = ['yangming_1', 'yangming_2', 'tea_2'];
+        let opts = kinds[zone].filter(([nm, n]) => n === N && !(once.includes(nm) && this.mountainOnce?.has(nm)));
+        const first = opts.filter(([nm]) => once.includes(nm));
+        if (first.length) opts = [first[0]];
+        if (!opts.length) continue;
+        let ok = true;
+        for (let dc = 0; dc < N && ok; dc++) for (let dr = 0; dr < N; dr++) {
+          const k = key(c0 + dc, r0 + dr);
+          if (!far.has(k) || used.has(k) || zoneOf(c0 + dc, r0 + dr) !== zone) { ok = false; break; }
+        }
+        if (!ok) continue;
+        let [name] = opts[rnd.between(0, opts.length - 1)];
+        // 北投最左邊（靠淡水河那側）的陽明山不要溫泉煙霧：換成沒有煙的 yangming_4
+        if (name === 'yangming_3' && c0 - r0 <= 6 && this.textures.exists('mtn_yangming_4')) name = 'yangming_4';
+        if (!this.textures.exists(`mtn_${name}`)) continue;
+        const tex = `mtn_${name}`;
+        const src = this.textures.get(tex).getSourceImage();
+        const cen = this.iso(c0 + (N - 1) / 2, r0 + (N - 1) / 2);
+        const w = N * ISO_W, sc = w / src.width;
+        const tall = N === 1 && name.startsWith('yangming') ? 0.7 : TALL; // 1 格大的陽明山壓矮一點（丘陵本身已經畫得矮了）
+        const a = (MOUNTAIN_ANCHORS[name] ?? 0.75);
+        const top = cen.y - a * src.height * sc * tall, bottom = cen.y + (1 - a) * src.height * sc * tall;
+        // 山的範圍裡（山腳以上）不能有路、空地、公園，免得擋住
+        const hides = takenPts.some((q) => q.x > cen.x - w / 2 + 16 && q.x < cen.x + w / 2 - 16 && q.y > top && q.y < cen.y + 8);
+        if (hides) continue;
+        (this.mountainOnce = this.mountainOnce || new Set()).add(name);
+        for (let dc = 0; dc < N; dc++) for (let dr = 0; dr < N; dr++) { used.add(key(c0 + dc, r0 + dr)); taken.add(key(c0 + dc, r0 + dr)); }
+        const m = this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc, sc * tall).setDepth(bottom - 2));
+        // 山也蓋一層該區的顏色（跟地面一樣的做法），顏色才不會跟旁邊的草地差太多
+        const tc = tints[district.get(key(c0 + Math.floor(N / 2), r0 + Math.floor(N / 2)))];
+        if (tc !== undefined) this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc, sc * tall)
+          .setTint(tc).setTintMode(Phaser.TintModes.FILL).setAlpha(MAP_STYLE.tintAlpha).setDepth(m.depth + 0.01));
+        this.mountainRects.push({ x0: cen.x - w / 2, x1: cen.x + w / 2, y0: top, y1: cen.y, name, c0, r0, N });
+      }
+    }
+    // 貓空纜車：文山的路太多，放不下 2x2 的山，就放在文山旁邊、市界外面（新北那側）緊鄰的空地
+    if (!this.mountainOnce.has('tea_2') && this.textures.exists('mtn_tea_2')) {
+      const ws = [...land].filter((k) => district.get(k) === '文山區').map((k) => k.split(',').map(Number));
+      const outside = (c, r) => this.board.world.has(key(c, r)) && !land.has(key(c, r));
+      let best = null;
+      for (const [c, r] of ws) for (let dc = -2; dc <= 2; dc++) for (let dr = -2; dr <= 2; dr++) {
+        const c0 = c + dc, r0 = r + dr;
+        if (![[0, 0], [1, 0], [0, 1], [1, 1]].every(([x, y]) => outside(c0 + x, r0 + y))) continue;
+        const near = ws.filter(([a, b2]) => Math.abs(a - c0) + Math.abs(b2 - r0) <= 2).length;
+        const score = near * 10 + (c0 - r0); // 貼著文山、偏右邊（東南）
+        if (!best || score > best.score) best = { c0, r0, score };
+      }
+      if (best) {
+        const src = this.textures.get('mtn_tea_2').getSourceImage();
+        const cen = this.iso(best.c0 + 0.5, best.r0 + 0.5);
+        const sc = (2 * ISO_W) / src.width, a = MOUNTAIN_ANCHORS.tea_2 ?? 0.7;
+        const bottom = cen.y + (1 - a) * src.height * sc;
+        const m = this.keepStatic(this.add.image(cen.x, cen.y, 'mtn_tea_2').setOrigin(0.5, a).setScale(sc).setDepth(bottom - 2));
+        const tc = tints['文山區'];
+        // 纜車的山顏色疊淡一點，纜車的紅、藍才看得出來
+        if (tc !== undefined) this.keepStatic(this.add.image(cen.x, cen.y, 'mtn_tea_2').setOrigin(0.5, a).setScale(sc)
+          .setTint(tc).setTintMode(Phaser.TintModes.FILL).setAlpha(MAP_STYLE.tintAlpha * 0.3).setDepth(m.depth + 0.01));
+        this.mountainOnce.add('tea_2');
+      }
+    }
+  }
+
   drawTrees() {
     if (this.groundImage) return; // 風格 5：樹畫在整張地面圖裡
     const { land, inside, taken, key } = this.board;
@@ -698,7 +817,10 @@ class GameScene extends Phaser.Scene {
       const n = rnd.between(1, 2);
       for (let m = 0; m < n; m++) {
         const { x, y } = this.iso(col, row);
-        this.drawTree(x + rnd.between(-26, 26), y + rnd.between(-8, 8), rnd);
+        const tx = x + rnd.between(-26, 26), ty = y + rnd.between(-8, 8);
+        // 新地圖：山後面（被山擋住的地方）不種樹，免得樹浮在山上
+        if (this.mountainRects && this.mountainRects.some((m) => tx > m.x0 && tx < m.x1 && ty > m.y0 && ty < m.y1)) continue;
+        this.drawTree(tx, ty, rnd);
       }
     }
   }
