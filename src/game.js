@@ -747,7 +747,9 @@ class GameScene extends Phaser.Scene {
           if (!far.has(k) || used.has(k) || zoneOf(c0 + dc, r0 + dr) !== zone) { ok = false; break; }
         }
         if (!ok) continue;
-        const [name] = opts[rnd.between(0, opts.length - 1)];
+        let [name] = opts[rnd.between(0, opts.length - 1)];
+        // 北投最左邊（靠淡水河那側）的陽明山不要溫泉煙霧：換成沒有煙的 yangming_4
+        if (name === 'yangming_3' && c0 - r0 <= 6 && this.textures.exists('mtn_yangming_4')) name = 'yangming_4';
         if (!this.textures.exists(`mtn_${name}`)) continue;
         const tex = `mtn_${name}`;
         const src = this.textures.get(tex).getSourceImage();
@@ -766,7 +768,7 @@ class GameScene extends Phaser.Scene {
         const tc = tints[district.get(key(c0 + Math.floor(N / 2), r0 + Math.floor(N / 2)))];
         if (tc !== undefined) this.keepStatic(this.add.image(cen.x, cen.y, tex).setOrigin(0.5, a).setScale(sc, sc * tall)
           .setTint(tc).setTintMode(Phaser.TintModes.FILL).setAlpha(MAP_STYLE.tintAlpha).setDepth(m.depth + 0.01));
-        this.mountainRects.push({ x0: cen.x - w / 2, x1: cen.x + w / 2, y0: top, y1: cen.y });
+        this.mountainRects.push({ x0: cen.x - w / 2, x1: cen.x + w / 2, y0: top, y1: cen.y, name, c0, r0, N });
       }
     }
   }

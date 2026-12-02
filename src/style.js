@@ -153,9 +153,10 @@ const MAP_STYLE = MAP_STYLES[STYLE];
 // 新台北地圖的山（Codex 畫的「層次版」山，一座一張；程式放到台北市裡離路遠的空草地）
 // [圖, 山腳左右兩角在圖片高度的哪裡（0＝最上、1＝最下）]
 const MOUNTAIN_IMAGES = {
-  yangming_1: 'assets/mountains/yangming_1.png', // 陽明山＋文化大學（只放一次）
-  yangming_2: 'assets/mountains/yangming_2.png', // 陽明山＋擎天崗的牛（只放一次）
-  yangming_3: 'assets/mountains/yangming_3.png', // 一般的陽明山高峰（重複用）
+  yangming_1: 'assets/mountains/yangming_1.png', // 陽明山＋文化大學（只放一次，沒有溫泉）
+  yangming_2: 'assets/mountains/yangming_2.png', // 陽明山＋擎天崗的牛（只放一次，沒有溫泉）
+  yangming_3: 'assets/mountains/yangming_3.png', // 一般的陽明山（有溫泉煙霧，重複用）
+  yangming_4: 'assets/mountains/yangming_4.png', // 一般的陽明山（沒有煙霧，北投最左邊）
   hill_1: 'assets/mountains/hill_1.png',         // 內湖、南港的丘陵
   hill_2: 'assets/mountains/hill_2.png',
   hill_3: 'assets/mountains/hill_3.png',         // 象山、四獸山的小山頭
