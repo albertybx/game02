@@ -772,6 +772,30 @@ class GameScene extends Phaser.Scene {
         this.mountainRects.push({ x0: cen.x - w / 2, x1: cen.x + w / 2, y0: top, y1: cen.y, name, c0, r0, N });
       }
     }
+    // 貓空纜車：文山的路太多，放不下 2x2 的山，就放在文山旁邊、市界外面（新北那側）緊鄰的空地
+    if (!this.mountainOnce.has('tea_2') && this.textures.exists('mtn_tea_2')) {
+      const ws = [...land].filter((k) => district.get(k) === '文山區').map((k) => k.split(',').map(Number));
+      const outside = (c, r) => this.board.world.has(key(c, r)) && !land.has(key(c, r));
+      let best = null;
+      for (const [c, r] of ws) for (let dc = -2; dc <= 2; dc++) for (let dr = -2; dr <= 2; dr++) {
+        const c0 = c + dc, r0 = r + dr;
+        if (![[0, 0], [1, 0], [0, 1], [1, 1]].every(([x, y]) => outside(c0 + x, r0 + y))) continue;
+        const near = ws.filter(([a, b2]) => Math.abs(a - c0) + Math.abs(b2 - r0) <= 2).length;
+        const score = near * 10 + (c0 - r0); // 貼著文山、偏右邊（東南）
+        if (!best || score > best.score) best = { c0, r0, score };
+      }
+      if (best) {
+        const src = this.textures.get('mtn_tea_2').getSourceImage();
+        const cen = this.iso(best.c0 + 0.5, best.r0 + 0.5);
+        const sc = (2 * ISO_W) / src.width, a = MOUNTAIN_ANCHORS.tea_2 ?? 0.7;
+        const bottom = cen.y + (1 - a) * src.height * sc;
+        const m = this.keepStatic(this.add.image(cen.x, cen.y, 'mtn_tea_2').setOrigin(0.5, a).setScale(sc).setDepth(bottom - 2));
+        const tc = tints['文山區'];
+        if (tc !== undefined) this.keepStatic(this.add.image(cen.x, cen.y, 'mtn_tea_2').setOrigin(0.5, a).setScale(sc)
+          .setTint(tc).setTintMode(Phaser.TintModes.FILL).setAlpha(MAP_STYLE.tintAlpha).setDepth(m.depth + 0.01));
+        this.mountainOnce.add('tea_2');
+      }
+    }
   }
 
   drawTrees() {
