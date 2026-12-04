@@ -383,6 +383,8 @@ class GameScene extends Phaser.Scene {
     const { key } = this.board;
     const land = this.board.world; // 新地圖：台北市＋外面的新北，只有河和最外圍是岸
     const road = new Set(this.board.path.map((c) => key(c.col, c.row))); // 道路格子的角不動
+    // 地標／里長的空地也不動：建築的底座是尖角菱形，岸邊修圓的話建築邊緣會突出到水上
+    this.board.lots.forEach((l) => { if (l) road.add(key(l.col, l.row)); });
     // 菱形四個角在「半格座標」上的位置：上(c-.5,r-.5) 右(c+.5,r-.5) 下(c+.5,r+.5) 左(c-.5,r+.5)
     const corner = (c, r, k) => [[2 * c - 1, 2 * r - 1], [2 * c + 1, 2 * r - 1], [2 * c + 1, 2 * r + 1], [2 * c - 1, 2 * r + 1]][k];
     const nbr = (c, r, k) => [[c, r - 1], [c + 1, r], [c, r + 1], [c - 1, r]][k]; // 上→右 的邊對著 (c,r-1)…
