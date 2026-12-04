@@ -7,19 +7,19 @@
    ],
    "lots": [
     {
-     "tile": 101,
+     "tile": 1,
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "fate",
+     "was": "property",
      "grid": null
     },
     {
-     "tile": 106,
+     "tile": 2,
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "chance",
+     "was": "talent",
      "grid": null
     },
     {
@@ -152,19 +152,19 @@
      ]
     },
     {
+     "tile": 16,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "fate",
+     "grid": null
+    },
+    {
      "tile": 17,
      "key": null,
      "name": "未定",
      "new": true,
      "was": "property",
-     "grid": null
-    },
-    {
-     "tile": 20,
-     "key": null,
-     "name": "未定",
-     "new": true,
-     "was": "talent",
      "grid": null
     }
    ]
@@ -174,17 +174,6 @@
     23
    ],
    "lots": [
-    {
-     "tile": 19,
-     "key": "artmuseum",
-     "name": "台北市立美術館",
-     "new": false,
-     "was": "property",
-     "grid": [
-      20.7,
-      14.4
-     ]
-    },
     {
      "tile": 21,
      "key": "grandhotel",
@@ -198,21 +187,13 @@
     },
     {
      "tile": 113,
-     "key": null,
-     "name": "未定",
-     "new": true,
-     "was": "chance",
-     "grid": null
-    },
-    {
-     "tile": 117,
-     "key": "xingtian",
-     "name": "行天宮",
+     "key": "artmuseum",
+     "name": "台北市立美術館",
      "new": false,
      "was": "chance",
      "grid": [
-      22.9,
-      15.1
+      20.7,
+      14.4
      ]
     },
     {
@@ -222,6 +203,25 @@
      "new": true,
      "was": "fate",
      "grid": null
+    },
+    {
+     "tile": 137,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "chance",
+     "grid": null
+    },
+    {
+     "tile": 139,
+     "key": "xingtian",
+     "name": "行天宮",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      22.9,
+      15.1
+     ]
     }
    ]
   },
@@ -496,11 +496,11 @@
      ]
     },
     {
-     "tile": 90,
+     "tile": 76,
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "fate",
+     "was": "property",
      "grid": null
     }
    ]
