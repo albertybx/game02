@@ -1523,6 +1523,9 @@ class GameScene extends Phaser.Scene {
   // 蓋到第 3 階段：從這一區的地標裡隨機抽一個（地圖上已經有的不再抽）
   pickLandmark(i) {
     const pool = LANDMARKS[TILES[i].district];
+    // 新地圖：這格有指定的地標（照真實位置放），就固定蓋成它
+    const fixed = TILES[i].landmark && pool.find((l) => l.key === TILES[i].landmark);
+    if (fixed) return fixed.key;
     const used = new Set(this.tileState.map((s) => s.landmark).filter(Boolean));
     const free = pool.filter((l) => !used.has(l.key));
     return Phaser.Utils.Array.GetRandom(free.length ? free : pool).key;
@@ -1863,8 +1866,16 @@ class GameScene extends Phaser.Scene {
   }
 
   // 整區加成：同一區（2 格以上）全部拿下
+  // 整區加成：經典地圖每區 +100；新地圖 +150，格子分散在外圈和捷徑上的區 +200
+  districtBonusValue(d) {
+    if (!this.newMap) return GAME_RULES.districtBonus;
+    const loops = new Set(TILES.filter((t) => t.district === d).map((t) => t.loop));
+    return loops.size > 1 ? GAME_RULES.districtBonusHard : GAME_RULES.districtBonusNew;
+  }
+
   districtBonusOf(p) {
-    return DISTRICTS.filter((d) => TILES.filter((t) => t.district === d).length >= 2 && this.ownsDistrict(p.id, d)).length * GAME_RULES.districtBonus;
+    return DISTRICTS.filter((d) => TILES.filter((t) => t.district === d).length >= 2 && this.ownsDistrict(p.id, d))
+      .reduce((n, d) => n + this.districtBonusValue(d), 0);
   }
 
   // 選前衝刺：最後幾回合支持者的增減越來越大
@@ -2240,7 +2251,9 @@ class GameScene extends Phaser.Scene {
       return;
     }
     const l = this.landmarkOf(i);
-    const eff = l ? `\n${LANDMARK_EFFECTS[l.effect].name}：${LANDMARK_EFFECTS[l.effect].text}` : '';
+    const future = !l && t.type === 'property' && t.landmark ? LANDMARKS[t.district].find((x) => x.key === t.landmark) : null;
+    const eff = l ? `\n${LANDMARK_EFFECTS[l.effect].name}：${LANDMARK_EFFECTS[l.effect].text}`
+      : future ? `\n蓋完會變成：${future.name}（${LANDMARK_EFFECTS[future.effect].name}）` : '';
     this.hud.say(`【${this.tileName(i)}】$${t.price}・${owner}\n每回合 +${this.fansPerTurnOf(i)} 支持・過路費 $${rent}${eff}`);
   }
 
