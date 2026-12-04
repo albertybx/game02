@@ -62,9 +62,29 @@ print('各區中心換算誤差（格）：', ', '.join(f'{d[:2]}{e:.1f}' for d,
 # 2、3. 每區挑 5 格
 BAD = {'chief', 'mrt', 'jam', 'tow', 'road'}
 UNDECIDED = 2  # 每區另外 2 格地標還沒決定
+MIN_SEG = 3    # 同一區的路段至少要連續 3 格，地標格才放在那裡（零星的 1～2 格不放）
+
+# 同一區的路格連成幾段：每一格所在的那一段有多長
+def _segments():
+    adj = lambda i: M['tiles'][i]['next'] + M['tiles'][i]['prev']
+    length = {}
+    for i, t in enumerate(M['tiles']):
+        if i in length:
+            continue
+        seg, q = {i}, [i]
+        while q:
+            x = q.pop()
+            for j in adj(x):
+                if j not in seg and M['tiles'][j]['district'] == t['district']:
+                    seg.add(j); q.append(j)
+        for x in seg:
+            length[x] = len(seg)
+    return length
+SEG_LEN = _segments()
+seg_len = lambda i: SEG_LEN[i]
 result = {'about': '每區 5 個地標格的提案：tile＝格子編號，key／name＝地標，new＝新提案的地標，grid＝地標真實位置換算的格子座標', 'districts': {}}
 for d, lms in LANDMARKS.items():
-    cands = [i for i, t in enumerate(M['tiles']) if t['district'] == d and t['type'] not in BAD and not t.get('junction')]
+    cands = [i for i, t in enumerate(M['tiles']) if t['district'] == d and t['type'] not in BAD and not t.get('junction') and seg_len(i) >= MIN_SEG]
     lms = [l for l in lms if len(l) == 4]  # 只排現有的 3 個；另外 2 格「未定」
     pts = [to_grid(l[2], l[3]) for l in lms]
     best = None
