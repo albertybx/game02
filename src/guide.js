@@ -168,6 +168,7 @@ function guideHTML() {
       <ul>
         <li>那一區的地標（還沒蓋總部時）過路費加倍。</li>
         <li><b>整區加成</b>：每回合再加支持者。經典地圖 + ${R.districtBonus}；新台北地圖 + ${R.districtBonusNew}，格子分散在外圈和捷徑上、要走捷徑才拿得齊的區（例如松山、中山）+ ${R.districtBonusHard}。</li>
+        <li><b>開局完工地標</b>：遊戲一開始，會隨機有幾塊空地（經典 ${R.prebuiltLandmarks} 塊、新台北 ${R.prebuiltLandmarksNew} 塊，每區最多 1 塊）已經蓋好地標、還沒有主人。誰先走到誰可以買，價錢是地價加上三個階段的建造費，買下時支持者也全部一次拿到。</li>
         <li>新台北地圖的空地照真實位置，<b>蓋完固定變成指定的地標</b>（點空地可以看到會變成什麼）。</li>
       </ul>
     </section>

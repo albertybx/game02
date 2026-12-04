@@ -67,6 +67,8 @@ const GAME_RULES = {
   smallDonationPer1000: 10,  // 每 1,000 位支持者再 +$10
   smallDonationMaxExtra: 40, //   最多 +$40
   smallDonationLast: 50,     // 支持者最後一名再 +$50
+  prebuiltLandmarks: 3,    // 開局時隨機幾塊空地已經是完工的地標（沒有主人，大家搶），經典地圖
+  prebuiltLandmarksNew: 4, //   新台北地圖
   sellRate: 0.5,          // 主動賣地：半價賣回給銀行
   ownLandmarkFansRate: 0.25, // 停在自己完工的地標：辦市民活動，支持者 + 價錢 × 0.25
   ownChiefFans: 40,       // 停在自己的里長格、又沒有戰將可以派：里民熱情招呼，支持者 + 40

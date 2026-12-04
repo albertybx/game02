@@ -42,6 +42,7 @@ class GameScene extends Phaser.Scene {
     this.current = 0;
     this.gameOver = false;
     this.tileState = TILES.map(() => ({ owner: null, level: 0, since: 0, bonus: 0, favor: [0, 0, 0, 0], landmark: null }));
+    this.placePrebuiltLandmarks();
     this.generals = new GeneralSystem(this);
     this.players = [];
     this.cast = normalizeCast(data.cast);
@@ -1521,6 +1522,24 @@ class GameScene extends Phaser.Scene {
   }
 
   // 蓋到第 3 階段：從這一區的地標裡隨機抽一個（地圖上已經有的不再抽）
+  // 開局：隨機挑幾塊空地（每區最多 1 塊）直接蓋好地標，沒有主人，誰先走到誰可以買
+  placePrebuiltLandmarks() {
+    const n = this.newMap ? GAME_RULES.prebuiltLandmarksNew : GAME_RULES.prebuiltLandmarks;
+    const lots = Phaser.Utils.Array.Shuffle(TILES.map((t, i) => i).filter((i) => TILES[i].type === 'property'));
+    const used = new Set();
+    for (const i of lots) {
+      if (used.size >= n) break;
+      if (used.has(TILES[i].district)) continue;
+      used.add(TILES[i].district);
+      const st = this.tileState[i];
+      st.level = GAME_RULES.maxLevel;
+      st.landmark = this.pickLandmark(i);
+    }
+  }
+
+  // 買下這塊地要花多少：空地＝價錢；已經蓋好的（開局的完工地標）＝價錢＋已蓋階段的建造費
+  buyCost(i) { return TILES[i].price + this.tileState[i].level * this.upgradeCost(i); }
+
   pickLandmark(i) {
     const pool = LANDMARKS[TILES[i].district];
     // 新地圖：這格有指定的地標（照真實位置放），就固定蓋成它
@@ -1655,7 +1674,7 @@ class GameScene extends Phaser.Scene {
     const t = TILES[j];
     const st = this.tileState[j];
     if (t.type === 'property' || t.type === 'chief') {
-      if (st.owner === null) return p.money >= (t.price || 0) + 200 ? 60 : 0;
+      if (st.owner === null) return p.money >= (t.type === 'property' ? this.buyCost(j) : t.price || 0) + 200 ? (st.level > 0 ? 150 : 60) : 0;
       if (st.owner === p.id) return t.type === 'property' && st.level < GAME_RULES.maxLevel ? 30 : 10;
       return -(this.rentOf(j) + this.stealOf(j));
     }
@@ -1968,15 +1987,21 @@ class GameScene extends Phaser.Scene {
   async offerBuy(p, i) {
     const t = TILES[i];
     if (t.type === 'chief') { await this.offerChief(p, i); return; }
-    const canBuy = p.money >= t.price;
-    this.hud.say(`${t.district}有一塊空地！要花 $${t.price} 買下嗎？\n之後可以慢慢蓋成${t.district}的地標${canBuy ? '' : '\n（錢不夠…）'}`);
-    const autoBuy = canBuy && p.money - t.price >= 200;
+    const st0 = this.tileState[i];
+    const cost = this.buyCost(i);
+    const built = st0.level > 0;
+    const canBuy = p.money >= cost;
+    const lm = built ? this.landmarkOf(i) : null;
+    this.hud.say(built
+      ? `${lm ? lm.name : this.tileName(i)}已經完工，還沒有人接手！\n要花 $${cost} 買下嗎？${canBuy ? '' : '\n（錢不夠…）'}`
+      : `${t.district}有一塊空地！要花 $${cost} 買下嗎？\n之後可以慢慢蓋成${t.district}的地標${canBuy ? '' : '\n（錢不夠…）'}`);
+    const autoBuy = canBuy && p.money - cost >= 200;
     const ans = await this.hud.choose([
-      { label: `${t.type === 'chief' ? '拉攏' : '買下'} $${t.price}`, value: true, fill: 0x00e436, disabled: !canBuy },
+      { label: `買下 $${cost}`, value: true, fill: 0x00e436, disabled: !canBuy },
       { label: '不買', value: false, fill: 0xc2c3c7 },
     ], p, autoBuy);
     if (ans) {
-      p.money -= t.price;
+      p.money -= cost;
       this.tileState[i].owner = p.id;
       this.tileState[i].since = this.round;
       this.tileState[i].bonus = 0;
@@ -1984,10 +2009,13 @@ class GameScene extends Phaser.Scene {
       this.hud.showTile(i, p);
       Sfx.buy();
       this.flashTile(i);
-      const gain = this.changeFans(p, t.type === 'chief' ? GAME_RULES.chiefBuyFans : Math.round(t.price * GAME_RULES.buyFansRate), true);
+      // 買完工的地標：買地＋每個已蓋階段的支持者都算
+      const fans = Math.round(t.price * GAME_RULES.buyFansRate) + st0.level * Math.round(t.price * GAME_RULES.buildFansRate);
+      const gain = this.changeFans(p, t.type === 'chief' ? GAME_RULES.chiefBuyFans : fans, true);
       this.hud.say(t.type === 'chief'
         ? `${p.name} 拉攏了 ${t.name}！\n支持者 +${gain}，之後每回合 +${this.fansPerTurnOf(i)}`
-        : `${p.name} 買下了${t.district}的空地！\n支持者 +${gain}，過路費 $${this.rentOf(i)}`);
+        : built ? `${p.name} 拿下了 ${lm ? lm.name : this.tileName(i)}！\n支持者 +${gain}，過路費 $${this.rentOf(i)}`
+          : `${p.name} 買下了${t.district}的空地！\n支持者 +${gain}，過路費 $${this.rentOf(i)}`);
       this.hud.refreshPanels();
       await this.wait(1000);
     } else {
