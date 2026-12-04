@@ -179,6 +179,36 @@ spawn = [0, 1, NO - 1, 2]
 
 NAMES = {'road': '一般路', 'property': '空地', 'chief': '里長', 'chance': '機會', 'fate': '命運', 'talent': '戰將招募站',
          'mrt': '捷運站', 'jam': '塞車', 'tow': '拖吊場'}
+# ---------- 2026-12-04：每區 5 個地標格＋1 位里長（規則對話串的決定）----------
+# 1) 路穿過區界造成「同區只有 1 格」的地方，改成跟前後格同一區（那一格陸地的顏色也一起改）
+def fix_single(i):
+    a, b = dist[prv[i][0]], dist[nxt[i][0]]
+    if a == b: new = a
+    else:  # 前後不同區：看周圍陸地哪一區多
+        cnt = collections.Counter(cells.get(q) for q in nb4(*pos[i]) if cells.get(q) in (a, b))
+        new = cnt.most_common(1)[0][0] if cnt else a
+    dist[i] = new; cells[pos[i]] = new
+for i in [20, 90, 101, 117, 100]:
+    if dist[prv[i][0]] != dist[i] and dist[nxt[i][0]] != dist[i]: fix_single(i)
+# 2) 地標格照 landmark_layout.json：每區 lots 的 5 格是空地（landmark＝地標 key，null＝未定）；
+#    里長照 chief；原本是空地／里長但不在名單裡的格子改成機會、命運（輪流）
+LAYOUT = json.load(open('landmark_layout.json'))['districts']
+landmark = {}
+chiefs = set()
+for d, v in LAYOUT.items():
+    for l in v['lots']: landmark[l['tile']] = l['key']
+    chiefs |= set(v['chief'])
+flip = 0
+for i in range(N):
+    if i in landmark: typ[i] = 'property'
+    elif i in chiefs: typ[i] = 'chief'
+    elif typ[i] in ('property', 'chief'):
+        typ[i] = 'chance' if flip % 2 == 0 else 'fate'; flip += 1
+quiz = []  # 英文挑戰重選：1 格機會、2 格命運，分散在外圈三個方向（避開路口）
+for at, want in [(30, 'chance'), (62, 'fate'), (96, 'fate')]:
+    c = [i for i in range(NO) if typ[i] == want and i not in JUNC and i not in quiz]
+    quiz.append(min(c, key=lambda i: abs(i - round(at * NO / 108))))
+
 tiles = []
 for i, p in enumerate(pos):
     t = {'id': i, 'col': p[0], 'row': p[1], 'type': typ[i], 'district': dist[i], 'loop': loop[i],
@@ -187,6 +217,7 @@ for i, p in enumerate(pos):
     for k, v in jx.items():
         if v == i: t['junction'] = k
     if i in quiz: t['quizSlot'] = True
+    if i in landmark: t['landmark'] = landmark[i]
     tiles.append(t)
 land = sorted([c, r, v] for (c, r), v in cells.items() if (c, r) not in keelung)
 
