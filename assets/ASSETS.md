@@ -18,3 +18,4 @@
 | `style8/buildings/*.png`（8 個地標） | 使用者提供（用 GPT 畫），Pillow 去背、縮放 | 2026-11-29 | 依 OpenAI 使用條款 | 風格 8；原圖在使用者的 Google Drive（2026-11-29 加上 chief 地方勢力、office 服務處、site 平面停車場）；redhouse 紅樓改用 Codex image_gen 照使用者原圖、以 2:1 菱形底圖重畫的版本 |
 | `fonts/Cubic_11.woff2` | 俐方體 11 號（Cubic 11） | | SIL OFL，見 `fonts/Cubic_11-OFL.txt` | 可商用 |
 | `assets/mountains/*.png`（9 張：陽明山 4（文化大學、擎天崗的牛、有溫泉煙霧、沒有煙霧）、丘陵 3、貓空茶園 2（一張有貓空纜車）） | Codex image_gen 繪製（層次版風格；文化大學照真實的黃屋頂教學大樓＋淺藍玻璃橢圓體育館（大孝館），畫成遠景簡單色塊），去洋紅背景、縮成 384 寬、山腳淡出 | 2026-12-01 | AI 生成，上架前再確認使用條款 |
+| 所有樹（`assets/ground/tree*.png`、`assets/style3,6/ground/tree*.png`、`assets/style7/trees/*.png`） | 2026-12-04 使用者覺得黑邊不自然：用程式拿掉外圍黑邊，裡面的黑線換成旁邊顏色稍暗（原圖備份在雲端暫存，git 歷史也有） | 2026-12-04 | 同原本來源 |
