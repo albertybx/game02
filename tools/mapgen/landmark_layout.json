@@ -19,7 +19,7 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "talent",
+     "was": "property",
      "grid": null
     },
     {
@@ -27,9 +27,9 @@
      "key": "cks",
      "name": "中正紀念堂",
      "new": false,
-     "was": "chance",
+     "was": "property",
      "grid": [
-      26.2,
+      26.1,
       21.0
      ]
     },
@@ -38,10 +38,10 @@
      "key": "presidential",
      "name": "總統府",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
       24.6,
-      21.1
+      21.2
      ]
     },
     {
@@ -49,7 +49,7 @@
      "key": "station",
      "name": "台北車站",
      "new": false,
-     "was": "chance",
+     "was": "property",
      "grid": [
       23.8,
       19.3
@@ -75,9 +75,9 @@
      "key": "bopiliao",
      "name": "剝皮寮",
      "new": false,
-     "was": "chance",
+     "was": "property",
      "grid": [
-      24.3,
+      24.2,
       22.8
      ]
     },
@@ -97,7 +97,7 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "fate",
+     "was": "property",
      "grid": null
     },
     {
@@ -134,7 +134,7 @@
      "key": "dadaocheng",
      "name": "大稻埕碼頭",
      "new": false,
-     "was": "chance",
+     "was": "property",
      "grid": [
       21.8,
       18.8
@@ -148,7 +148,7 @@
      "was": "property",
      "grid": [
       22.0,
-      18.6
+      18.7
      ]
     },
     {
@@ -156,7 +156,7 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "fate",
+     "was": "property",
      "grid": null
     },
     {
@@ -175,11 +175,22 @@
    ],
    "lots": [
     {
-     "tile": 21,
+     "tile": 18,
+     "key": "artmuseum",
+     "name": "台北市立美術館",
+     "new": false,
+     "was": "property",
+     "grid": [
+      20.7,
+      14.4
+     ]
+    },
+    {
+     "tile": 19,
      "key": "grandhotel",
      "name": "圓山大飯店",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
       19.9,
       13.2
@@ -187,29 +198,18 @@
     },
     {
      "tile": 113,
-     "key": "artmuseum",
-     "name": "台北市立美術館",
-     "new": false,
-     "was": "chance",
-     "grid": [
-      20.7,
-      14.4
-     ]
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "property",
+     "grid": null
     },
     {
      "tile": 135,
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "fate",
-     "grid": null
-    },
-    {
-     "tile": 137,
-     "key": null,
-     "name": "未定",
-     "new": true,
-     "was": "chance",
+     "was": "property",
      "grid": null
     },
     {
@@ -217,7 +217,7 @@
      "key": "xingtian",
      "name": "行天宮",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
       22.9,
       15.1
@@ -235,7 +235,7 @@
      "key": "nightmarket",
      "name": "士林夜市",
      "new": false,
-     "was": "chance",
+     "was": "property",
      "grid": [
       18.3,
       11.8
@@ -257,7 +257,7 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "fate",
+     "was": "property",
      "grid": null
     },
     {
@@ -273,7 +273,7 @@
      "key": "palace",
      "name": "故宮博物院",
      "new": false,
-     "was": "chance",
+     "was": "property",
      "grid": [
       18.1,
       6.9
@@ -299,7 +299,7 @@
      "key": "guandu",
      "name": "關渡宮",
      "new": false,
-     "was": "talent",
+     "was": "property",
      "grid": [
       8.9,
       13.0
@@ -313,7 +313,7 @@
      "was": "property",
      "grid": [
       9.6,
-      5.4
+      5.5
      ]
     },
     {
@@ -321,7 +321,7 @@
      "key": "beitou",
      "name": "北投溫泉博物館",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
       9.6,
       5.3
@@ -332,7 +332,7 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "chance",
+     "was": "property",
      "grid": null
     }
    ]
@@ -347,7 +347,7 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "fate",
+     "was": "property",
      "grid": null
     },
     {
@@ -355,7 +355,7 @@
      "key": "ferriswheel",
      "name": "美麗華摩天輪",
      "new": false,
-     "was": "chance",
+     "was": "property",
      "grid": [
       21.7,
       9.2
@@ -366,10 +366,10 @@
      "key": "sciencepark",
      "name": "內湖科學園區",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
       23.9,
-      7.9
+      7.8
      ]
     },
     {
@@ -403,7 +403,7 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "fate",
+     "was": "property",
      "grid": null
     },
     {
@@ -422,7 +422,7 @@
      "key": "arena",
      "name": "台北小巨蛋",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
       25.9,
       15.4
@@ -433,10 +433,10 @@
      "key": "raohe",
      "name": "饒河夜市",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
       28.4,
-      12.9
+      12.8
      ]
     },
     {
@@ -444,7 +444,7 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "chance",
+     "was": "property",
      "grid": null
     }
    ]
@@ -455,45 +455,45 @@
    ],
    "lots": [
     {
-     "tile": 62,
-     "key": null,
-     "name": "未定",
-     "new": true,
-     "was": "chance",
-     "grid": null
-    },
-    {
-     "tile": 66,
+     "tile": 64,
      "key": "nangangexpo",
      "name": "南港展覽館",
      "new": false,
-     "was": "talent",
+     "was": "property",
      "grid": [
       30.8,
-      7.9
+      7.8
      ]
     },
     {
-     "tile": 67,
+     "tile": 66,
      "key": "nangangstation",
      "name": "南港車站",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
-      30.5,
+      30.4,
       9.4
      ]
     },
     {
-     "tile": 72,
+     "tile": 67,
      "key": "sinica",
      "name": "中央研究院",
      "new": false,
      "was": "property",
      "grid": [
-      32.5,
-      10.3
+      32.4,
+      10.2
      ]
+    },
+    {
+     "tile": 70,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "property",
+     "grid": null
     },
     {
      "tile": 76,
@@ -523,7 +523,7 @@
      "key": "taipei101",
      "name": "台北101",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
       29.8,
       16.9
@@ -536,7 +536,7 @@
      "new": false,
      "was": "property",
      "grid": [
-      28.6,
+      28.5,
       16.3
      ]
     },
@@ -545,7 +545,7 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "talent",
+     "was": "property",
      "grid": null
     },
     {
@@ -553,7 +553,7 @@
      "key": "cityhall",
      "name": "台北市政府",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
       29.3,
       16.3
@@ -567,14 +567,14 @@
    ],
    "lots": [
     {
-     "tile": 92,
+     "tile": 90,
      "key": "zoo",
      "name": "台北市立動物園",
      "new": false,
      "was": "property",
      "grid": [
       36.6,
-      21.3
+      21.2
      ]
     },
     {
@@ -582,7 +582,7 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "chance",
+     "was": "property",
      "grid": null
     },
     {
@@ -590,10 +590,10 @@
      "key": "nccu",
      "name": "政治大學",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
       38.0,
-      23.6
+      23.5
      ]
     },
     {
@@ -603,7 +603,7 @@
      "new": false,
      "was": "property",
      "grid": [
-      41.7,
+      41.6,
       25.5
      ]
     },
@@ -627,15 +627,15 @@
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "chance",
+     "was": "property",
      "grid": null
     },
     {
-     "tile": 102,
+     "tile": 101,
      "key": null,
      "name": "未定",
      "new": true,
-     "was": "talent",
+     "was": "property",
      "grid": null
     },
     {
@@ -654,9 +654,9 @@
      "key": "daanpark",
      "name": "大安森林公園",
      "new": false,
-     "was": "fate",
+     "was": "property",
      "grid": [
-      28.1,
+      28.0,
       20.5
      ]
     },
@@ -665,9 +665,9 @@
      "key": "ntu",
      "name": "台灣大學",
      "new": false,
-     "was": "talent",
+     "was": "property",
      "grid": [
-      30.4,
+      30.3,
       22.1
      ]
     }
