@@ -326,7 +326,7 @@ class HudScene extends Phaser.Scene {
     gvModal({
       title: '台北市勢力圖', color: '#ff77a8',
       body: `<button type="button" class="gv-skip gv-close-top" data-v="close">關閉</button>
-        <p class="gv-tip">每一區有 4 格可以買（3 塊空地＋1 位里長）。買幾格就從下往上填多少顏色；整區 4 格都是同一個人的，整塊填滿並戴上 👑（每回合支持者 +${GAME_RULES.districtBonus}）。</p>
+        <p class="gv-tip">每一區有 ${Math.max(...DISTRICTS.map((d) => info[d].tiles.length))} 格可以買（空地＋1 位里長）。買幾格就從下往上填多少顏色；整區都是同一個人的，整塊填滿並戴上 👑（每回合支持者 +${gs.newMap ? `${GAME_RULES.districtBonusNew}，格子分散在捷徑上的區 +${GAME_RULES.districtBonusHard}` : GAME_RULES.districtBonus}）。</p>
         <svg class="pm-map" shape-rendering="crispEdges" viewBox="-4 -4 ${w + 8} ${h + 8}" xmlns="http://www.w3.org/2000/svg">
           <rect x="-4" y="-4" width="${w + 8}" height="${h + 8}" fill="#29366f"/>${rects}${lines}${labels}</svg>
         <div class="pm-legend">${rows}<div class="pm-row"><i style="background:#3a4466"></i><b>還沒人買</b><span>${total - players.reduce((s, p, pi) => s + Object.values(info).reduce((t, it) => t + it.own[pi], 0), 0)} 格</span></div></div>`,

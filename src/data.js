@@ -29,7 +29,9 @@ const GAME_RULES = {
   chiefFeeRate: 0.3,    // 地方經營費 = 價錢 × 0.3（付不出來，里長就跑掉）
 
   // ---- 其他 ----
-  districtBonus: 100,   // 整區加成：同一區（2 格以上）的地標和里長全部拿下，每回合再 + 100 位支持者
+  districtBonus: 100,   // 整區加成：同一區（2 格以上）的地標和里長全部拿下，每回合再 + 100 位支持者（經典地圖）
+  districtBonusNew: 150,  // 新台北地圖的整區加成（每區 5 個地標格＋里長，比較難拿）
+  districtBonusHard: 200, // 新台北地圖：這一區的格子分散在外圈和捷徑上（要走捷徑才拿得齊），加成更高
   rallyCost: 150,       // 造勢晚會：擲骰子前可以花錢辦
   rallyFans: 200,       //   換到的支持者
   rallyMax: 2,          //   每場最多辦幾次
@@ -348,6 +350,7 @@ function buildNewMapTiles(quiz) {
     if (quiz && m.quiz) t = { ...QUIZ_TILE };
     t.area = m.district; // 這一格在哪一區（只有空地、里長的 district 算地盤）
     t.loop = m.loop;
+    if (m.landmark !== undefined) t.landmark = m.landmark; // 這格蓋完固定變成哪個地標（null＝還沒決定）
     if (m.junction) t.junction = m.junction;
     return t;
   });
