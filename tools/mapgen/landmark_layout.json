@@ -1,0 +1,677 @@
+{
+ "about": "每區 5 個地標格的提案：tile＝格子編號，key／name＝地標，new＝新提案的地標，grid＝地標真實位置換算的格子座標",
+ "districts": {
+  "中正區": {
+   "chief": [
+    9
+   ],
+   "lots": [
+    {
+     "tile": 101,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "fate",
+     "grid": null
+    },
+    {
+     "tile": 106,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "chance",
+     "grid": null
+    },
+    {
+     "tile": 111,
+     "key": "cks",
+     "name": "中正紀念堂",
+     "new": false,
+     "was": "chance",
+     "grid": [
+      26.2,
+      21.0
+     ]
+    },
+    {
+     "tile": 133,
+     "key": "presidential",
+     "name": "總統府",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      24.6,
+      21.1
+     ]
+    },
+    {
+     "tile": 134,
+     "key": "station",
+     "name": "台北車站",
+     "new": false,
+     "was": "chance",
+     "grid": [
+      23.8,
+      19.3
+     ]
+    }
+   ]
+  },
+  "萬華區": {
+   "chief": [
+    5
+   ],
+   "lots": [
+    {
+     "tile": 3,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "property",
+     "grid": null
+    },
+    {
+     "tile": 4,
+     "key": "bopiliao",
+     "name": "剝皮寮",
+     "new": false,
+     "was": "chance",
+     "grid": [
+      24.3,
+      22.8
+     ]
+    },
+    {
+     "tile": 6,
+     "key": "longshan",
+     "name": "龍山寺",
+     "new": false,
+     "was": "property",
+     "grid": [
+      24.0,
+      22.8
+     ]
+    },
+    {
+     "tile": 7,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "fate",
+     "grid": null
+    },
+    {
+     "tile": 8,
+     "key": "redhouse",
+     "name": "西門紅樓",
+     "new": false,
+     "was": "property",
+     "grid": [
+      23.8,
+      21.3
+     ]
+    }
+   ]
+  },
+  "大同區": {
+   "chief": [
+    13
+   ],
+   "lots": [
+    {
+     "tile": 11,
+     "key": "xiahai",
+     "name": "霞海城隍廟",
+     "new": false,
+     "was": "property",
+     "grid": [
+      22.0,
+      18.7
+     ]
+    },
+    {
+     "tile": 12,
+     "key": "dadaocheng",
+     "name": "大稻埕碼頭",
+     "new": false,
+     "was": "chance",
+     "grid": [
+      21.8,
+      18.8
+     ]
+    },
+    {
+     "tile": 15,
+     "key": "dihua",
+     "name": "迪化街",
+     "new": false,
+     "was": "property",
+     "grid": [
+      22.0,
+      18.6
+     ]
+    },
+    {
+     "tile": 17,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "property",
+     "grid": null
+    },
+    {
+     "tile": 20,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "talent",
+     "grid": null
+    }
+   ]
+  },
+  "中山區": {
+   "chief": [
+    23
+   ],
+   "lots": [
+    {
+     "tile": 19,
+     "key": "artmuseum",
+     "name": "台北市立美術館",
+     "new": false,
+     "was": "property",
+     "grid": [
+      20.7,
+      14.4
+     ]
+    },
+    {
+     "tile": 21,
+     "key": "grandhotel",
+     "name": "圓山大飯店",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      19.9,
+      13.2
+     ]
+    },
+    {
+     "tile": 113,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "chance",
+     "grid": null
+    },
+    {
+     "tile": 117,
+     "key": "xingtian",
+     "name": "行天宮",
+     "new": false,
+     "was": "chance",
+     "grid": [
+      22.9,
+      15.1
+     ]
+    },
+    {
+     "tile": 135,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "fate",
+     "grid": null
+    }
+   ]
+  },
+  "士林區": {
+   "chief": [
+    28
+   ],
+   "lots": [
+    {
+     "tile": 24,
+     "key": "nightmarket",
+     "name": "士林夜市",
+     "new": false,
+     "was": "chance",
+     "grid": [
+      18.3,
+      11.8
+     ]
+    },
+    {
+     "tile": 25,
+     "key": "shilinresidence",
+     "name": "士林官邸",
+     "new": false,
+     "was": "property",
+     "grid": [
+      17.9,
+      10.1
+     ]
+    },
+    {
+     "tile": 40,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "fate",
+     "grid": null
+    },
+    {
+     "tile": 43,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "property",
+     "grid": null
+    },
+    {
+     "tile": 47,
+     "key": "palace",
+     "name": "故宮博物院",
+     "new": false,
+     "was": "chance",
+     "grid": [
+      18.1,
+      6.9
+     ]
+    }
+   ]
+  },
+  "北投區": {
+   "chief": [
+    33
+   ],
+   "lots": [
+    {
+     "tile": 31,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "property",
+     "grid": null
+    },
+    {
+     "tile": 34,
+     "key": "guandu",
+     "name": "關渡宮",
+     "new": false,
+     "was": "talent",
+     "grid": [
+      8.9,
+      13.0
+     ]
+    },
+    {
+     "tile": 36,
+     "key": "beitoulibrary",
+     "name": "北投圖書館",
+     "new": false,
+     "was": "property",
+     "grid": [
+      9.6,
+      5.4
+     ]
+    },
+    {
+     "tile": 37,
+     "key": "beitou",
+     "name": "北投溫泉博物館",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      9.6,
+      5.3
+     ]
+    },
+    {
+     "tile": 39,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "chance",
+     "grid": null
+    }
+   ]
+  },
+  "內湖區": {
+   "chief": [
+    51
+   ],
+   "lots": [
+    {
+     "tile": 48,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "fate",
+     "grid": null
+    },
+    {
+     "tile": 50,
+     "key": "ferriswheel",
+     "name": "美麗華摩天輪",
+     "new": false,
+     "was": "chance",
+     "grid": [
+      21.7,
+      9.2
+     ]
+    },
+    {
+     "tile": 52,
+     "key": "sciencepark",
+     "name": "內湖科學園區",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      23.9,
+      7.9
+     ]
+    },
+    {
+     "tile": 53,
+     "key": "bishan",
+     "name": "碧山巖",
+     "new": false,
+     "was": "property",
+     "grid": [
+      22.1,
+      3.0
+     ]
+    },
+    {
+     "tile": 55,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "property",
+     "grid": null
+    }
+   ]
+  },
+  "松山區": {
+   "chief": [
+    120
+   ],
+   "lots": [
+    {
+     "tile": 61,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "fate",
+     "grid": null
+    },
+    {
+     "tile": 115,
+     "key": "airport",
+     "name": "松山機場",
+     "new": false,
+     "was": "property",
+     "grid": [
+      23.5,
+      12.2
+     ]
+    },
+    {
+     "tile": 119,
+     "key": "arena",
+     "name": "台北小巨蛋",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      25.9,
+      15.4
+     ]
+    },
+    {
+     "tile": 122,
+     "key": "raohe",
+     "name": "饒河夜市",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      28.4,
+      12.9
+     ]
+    },
+    {
+     "tile": 125,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "chance",
+     "grid": null
+    }
+   ]
+  },
+  "南港區": {
+   "chief": [
+    68
+   ],
+   "lots": [
+    {
+     "tile": 62,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "chance",
+     "grid": null
+    },
+    {
+     "tile": 66,
+     "key": "nangangexpo",
+     "name": "南港展覽館",
+     "new": false,
+     "was": "talent",
+     "grid": [
+      30.8,
+      7.9
+     ]
+    },
+    {
+     "tile": 67,
+     "key": "nangangstation",
+     "name": "南港車站",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      30.5,
+      9.4
+     ]
+    },
+    {
+     "tile": 72,
+     "key": "sinica",
+     "name": "中央研究院",
+     "new": false,
+     "was": "property",
+     "grid": [
+      32.5,
+      10.3
+     ]
+    },
+    {
+     "tile": 90,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "fate",
+     "grid": null
+    }
+   ]
+  },
+  "信義區": {
+   "chief": [
+    79
+   ],
+   "lots": [
+    {
+     "tile": 77,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "property",
+     "grid": null
+    },
+    {
+     "tile": 81,
+     "key": "taipei101",
+     "name": "台北101",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      29.8,
+      16.9
+     ]
+    },
+    {
+     "tile": 82,
+     "key": "sunyatsen",
+     "name": "國父紀念館",
+     "new": false,
+     "was": "property",
+     "grid": [
+      28.6,
+      16.3
+     ]
+    },
+    {
+     "tile": 89,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "talent",
+     "grid": null
+    },
+    {
+     "tile": 126,
+     "key": "cityhall",
+     "name": "台北市政府",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      29.3,
+      16.3
+     ]
+    }
+   ]
+  },
+  "文山區": {
+   "chief": [
+    94
+   ],
+   "lots": [
+    {
+     "tile": 92,
+     "key": "zoo",
+     "name": "台北市立動物園",
+     "new": false,
+     "was": "property",
+     "grid": [
+      36.6,
+      21.3
+     ]
+    },
+    {
+     "tile": 93,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "chance",
+     "grid": null
+    },
+    {
+     "tile": 95,
+     "key": "nccu",
+     "name": "政治大學",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      38.0,
+      23.6
+     ]
+    },
+    {
+     "tile": 96,
+     "key": "maokong",
+     "name": "貓空纜車",
+     "new": false,
+     "was": "property",
+     "grid": [
+      41.7,
+      25.5
+     ]
+    },
+    {
+     "tile": 98,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "property",
+     "grid": null
+    }
+   ]
+  },
+  "大安區": {
+   "chief": [
+    100
+   ],
+   "lots": [
+    {
+     "tile": 83,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "chance",
+     "grid": null
+    },
+    {
+     "tile": 102,
+     "key": null,
+     "name": "未定",
+     "new": true,
+     "was": "talent",
+     "grid": null
+    },
+    {
+     "tile": 108,
+     "key": "shida",
+     "name": "師大夜市",
+     "new": false,
+     "was": "property",
+     "grid": [
+      28.4,
+      22.1
+     ]
+    },
+    {
+     "tile": 109,
+     "key": "daanpark",
+     "name": "大安森林公園",
+     "new": false,
+     "was": "fate",
+     "grid": [
+      28.1,
+      20.5
+     ]
+    },
+    {
+     "tile": 130,
+     "key": "ntu",
+     "name": "台灣大學",
+     "new": false,
+     "was": "talent",
+     "grid": [
+      30.4,
+      22.1
+     ]
+    }
+   ]
+  }
+ }
+}
