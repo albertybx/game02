@@ -9,7 +9,8 @@ function startGame() {
     width: W,
     height: H,
     backgroundColor: '#1d2b53',
-    pixelArt: true,
+    // 網址加 ?smooth=1：縮放用平滑模式（測試中，比較會不會比較沒有毛邊）
+    ...(new URLSearchParams(window.location.search).get('smooth') === '1' ? { pixelArt: false, antialias: true } : { pixelArt: true }),
     audio: { noAudio: true }, // 遊戲聲音都是自己合成的（common.js、music.js），不用 Phaser 的聲音，免得搶走手機的音樂
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [TitleScene, GameScene, HudScene],
