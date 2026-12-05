@@ -51,10 +51,18 @@ def main():
     o = ap.parse_args()
     im = Image.open(o.src).convert('RGBA')
     up, down = lines(im, o.min_len)
-    qu, au, su, nu = stat(up); qd, ad, sd, nd = stat(down)
-    print(f'校正前：往右上 {au:.1f}°（{nu} 條，分散 {su:.1f}°）、往右下 {ad:.1f}°（{nd} 條，分散 {sd:.1f}°）')
-    # 解 k*qu + s = -0.5、k*qd + s = 0.5
-    k = 1.0 / (qd - qu); s = 0.5 - k * qd
+    if len(up) < 3 or len(down) < 3:
+        # 只有一個方向的線（例如牌坊這種長條物件）：上下不縮放，只用上下傾斜把那組線轉到 ±26.57°
+        one = up if len(up) >= len(down) else down
+        q, a1, s1, n1 = stat(one)
+        target = -0.5 if one is up else 0.5
+        print(f'只量到一個方向：{"往右上" if one is up else "往右下"} {a1:.1f}°（{n1} 條，分散 {s1:.1f}°）')
+        k = 1.0; s = target - q; su = sd = s1
+    else:
+        qu, au, su, nu = stat(up); qd, ad, sd, nd = stat(down)
+        print(f'校正前：往右上 {au:.1f}°（{nu} 條，分散 {su:.1f}°）、往右下 {ad:.1f}°（{nd} 條，分散 {sd:.1f}°）')
+        # 解 k*qu + s = -0.5、k*qd + s = 0.5
+        k = 1.0 / (qd - qu); s = 0.5 - k * qd
     W, H = im.size
     ys = [0, H]; xs = [0, W]
     corners = [k * y + s * x for x in xs for y in ys]
@@ -64,9 +72,11 @@ def main():
                        fillcolor=(255, 255, 255, 0))
     out.save(o.dst)
     up2, down2 = lines(out, o.min_len)
-    _, au2, su2, _ = stat(up2); _, ad2, sd2, _ = stat(down2)
     print(f'變形：上下縮放 {k:.3f}、上下傾斜 {s:+.3f}')
-    print(f'校正後：往右上 {au2:.1f}°、往右下 {ad2:.1f}°（目標 26.6°）')
+    msg = []
+    if len(up2) >= 3: msg.append(f'往右上 {stat(up2)[1]:.1f}°')
+    if len(down2) >= 3: msg.append(f'往右下 {stat(down2)[1]:.1f}°')
+    print('校正後：' + '、'.join(msg) + '（目標 26.6°）')
     if max(su, sd) > 2.5:
         print('注意：原圖同一組線的角度很分散，AI 畫得不一致，校正後局部仍會歪，建議重畫')
     if o.grid:
