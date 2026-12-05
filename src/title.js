@@ -6,8 +6,10 @@ class TitleScene extends Phaser.Scene {
 
   init() {
     // 首頁的選項（會記住上次的選擇）
-    this.opts = { playerCount: 4, mode: 'cpu', rounds: 30, quiz: false, quizLevel: 'junior', map: 'classic' };
+    this.opts = { playerCount: 4, mode: 'cpu', rounds: 30, quiz: false, quizLevel: 'junior', map: 'taipei2' };
     try { Object.assign(this.opts, JSON.parse(localStorage.getItem('options') || '{}')); } catch (e) { /* 讀不到就用預設 */ }
+    // 2026-12-05 起預設改成新台北地圖：之前存過「經典」的玩家也換一次（之後自己改回經典就會記住）
+    if (!this.opts.newMapDefault) { this.opts.map = 'taipei2'; this.opts.newMapDefault = true; }
     if (!ROUND_OPTIONS.includes(this.opts.rounds)) this.opts.rounds = 30;
     this.opts.cast = normalizeCast(this.opts.cast);
     // 測試用：網址加 ?map=new（或 ?map=classic）直接指定地圖
