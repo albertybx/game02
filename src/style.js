@@ -13,7 +13,7 @@
 // 新風格的圖放在 assets/style2/、assets/style3/，檔名和原本的一樣；STYLE_FILES 沒列到的圖就照用原本的。
 // =====================================================================
 const STYLE = (() => {
-  try { const v = Number(new URLSearchParams(window.location.search).get('style')); return [0, 2, 3, 4, 5, 6, 7, 8].includes(v) ? v : 1; } catch (e) { return 1; }
+  try { const q = new URLSearchParams(window.location.search).get('style'); const v = q === null || q === '' ? 8 : Number(q); return [0, 1, 2, 3, 4, 5, 6, 7, 8].includes(v) ? v : 8; } catch (e) { return 8; } // 沒指定＝風格 8（2026-12-05 起）
 })();
 
 // 地面素材（風格 2、3 都有新圖）

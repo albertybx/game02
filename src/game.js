@@ -1528,8 +1528,9 @@ class GameScene extends Phaser.Scene {
   placePrebuiltLandmarks() {
     // 測試用：網址加 ?allbuilt=1 → 空地一開始都是完工地標（看全部建築的樣子）
     //   新地圖只蓋「照真實位置指定好的地標」，還沒決定（未定）的空地維持空地，才不會同一區重複
-    let all = false;
-    try { all = new URLSearchParams(window.location.search).has('allbuilt'); } catch (e) { /* 沒有就算了 */ }
+    // 新台北地圖：照真實位置指定好的地標，開局全部已經蓋好（沒有主人，大家搶）；未定的空地維持空地
+    let all = this.newMap && GAME_RULES.newMapAllBuilt;
+    try { if (new URLSearchParams(window.location.search).has('allbuilt')) all = true; } catch (e) { /* 沒有就算了 */ }
     if (all) {
       TILES.forEach((t, i) => {
         if (t.type !== 'property' || (this.newMap && !t.landmark)) return;

@@ -68,7 +68,8 @@ const GAME_RULES = {
   smallDonationMaxExtra: 40, //   最多 +$40
   smallDonationLast: 50,     // 支持者最後一名再 +$50
   prebuiltLandmarks: 3,    // 開局時隨機幾塊空地已經是完工的地標（沒有主人，大家搶），經典地圖
-  prebuiltLandmarksNew: 4, //   新台北地圖
+  prebuiltLandmarksNew: 4, //   新台北地圖（newMapAllBuilt 關掉時才用）
+  newMapAllBuilt: true,    // 新台北地圖：照真實位置的地標開局全部蓋好
   sellRate: 0.5,          // 主動賣地：半價賣回給銀行
   ownLandmarkFansRate: 0.25, // 停在自己完工的地標：辦市民活動，支持者 + 價錢 × 0.25
   ownChiefFans: 40,       // 停在自己的里長格、又沒有戰將可以派：里民熱情招呼，支持者 + 40
@@ -318,10 +319,10 @@ const NEW_MAP_INFO = (() => {
   return { outer, shorts, junctions: `${letters[0]}～${letters[letters.length - 1]}`, junctionCount: letters.length };
 })();
 const MAP_OPTIONS = [
-  { key: 'classic', name: '經典台北', note: '一圈 78 格・經過起點領 $400' },
   { key: 'taipei2', name: '新台北（岔路）', note: `外圈 ${NEW_MAP_INFO.outer} 格＋${NEW_MAP_INFO.shorts} 條捷徑・沒有起點，每 3 回合發小額捐款` },
+  { key: 'classic', name: '經典台北', note: '一圈 78 格・經過起點領 $400' },
 ];
-let CURRENT_MAP = 'classic';
+let CURRENT_MAP = 'taipei2';
 const ROUTE = { next: [], prev: [], spawn: [] };
 // 一般路格的名字：照「是不是橋、在哪一區」取名（地圖重排、格子編號變了也不用改）
 const roadName = (m) => {
