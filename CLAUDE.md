@@ -59,6 +59,7 @@
 
 **畫圖、換圖**：先讀 `.claude/skills/taipei-art-pipeline/SKILL.md`。重點：請 Codex 用 `image_gen` 畫（不要寫程式一格一格畫，試過效果很差），
 建築要對齊 2:1 菱形地磚，一定要縮到遊戲實際大小給使用者看。
+**新建築一律「建築和地面分開畫」**（SKILL.md 三之二）：AI 同一張圖裡地面和建築的斜度會不一樣，所以建築單獨畫→`iso_fix.py` 校正斜度→地面也請 Codex 單獨畫→`iso_ground_fit.py` 貼到 2:1 菱形再疊建築。不要用程式排地磚和物件（使用者覺得呆板），也不要局部變形圖片（會扭曲）。
 
 **風格切換（測試中）**：網址加 `?style=2`～`?style=8` 就換成新風格（`src/style.js`）。新圖放 `assets/style2/`、`assets/style3/`，
 檔名和原本一樣，並登記在 `STYLE_FILES`；沒登記的照用原本的圖。地圖顏色、邊線、樹的多寡在 `MAP_STYLES`。改程式時每種風格都要測，原本的風格不能變。
