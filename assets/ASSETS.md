@@ -20,4 +20,5 @@
 | `assets/mountains/*.png`（9 張：陽明山 4（文化大學、擎天崗的牛、有溫泉煙霧、沒有煙霧）、丘陵 3、貓空茶園 2（一張有貓空纜車）） | Codex image_gen 繪製（層次版風格；文化大學照真實的黃屋頂教學大樓＋淺藍玻璃橢圓體育館（大孝館），畫成遠景簡單色塊），去洋紅背景、縮成 384 寬、山腳淡出 | 2026-12-01 | AI 生成，上架前再確認使用條款 |
 | 所有樹（`assets/ground/tree*.png`、`assets/style3,6/ground/tree*.png`、`assets/style7/trees/*.png`） | 2026-12-04 使用者覺得黑邊不自然：用程式拿掉外圍黑邊，裡面的黑線換成旁邊顏色稍暗（原圖備份在雲端暫存，git 歷史也有） | 2026-12-04 | 同原本來源 |
 | `assets/style8/buildings/palace.png`（故宮）、`ferriswheel.png`（美麗華摩天輪） | 使用者用 GPT 畫（Google Drive「選戰大富翁/建築」），去白底、縮成 256 寬，量底座角位置（anchor）和 2:1 壓扁比例 | 2026-12-05 | 使用者提供 |
-| `assets/style8/buildings/airport.png`（松山機場） | Codex image_gen 新流程：建築和地面分開畫、iso_fix 校正斜度、iso_ground_fit 貼到 2:1 菱形 | 2026-12-05 | AI 生成，上架前再確認使用條款 |
+| `assets/style8/buildings/airport.png`（松山機場） | Codex image_gen 新流程：建築和地面分開畫、iso_fix 校正斜度、iso_ground_fit 貼到 2:1 菱形；2026-12-05 再請 Codex 改成粗像素（跟總統府同像素大小） | 2026-12-05 | AI 生成，上架前再確認使用條款 |
+| 故宮、美麗華摩天輪粗像素版 | 使用者 GPT 原圖，請 Codex image_gen 改成跟總統府一樣的粗像素（底座約 190 格），去白底縮 256 寬 | 2026-12-05 | 使用者提供＋AI 修改 |
