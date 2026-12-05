@@ -882,7 +882,8 @@ class GameScene extends Phaser.Scene {
     const a = MAP_STYLE.buildingAnchors && MAP_STYLE.buildingAnchors[key];
     if (a === undefined) return;
     const sq = (MAP_STYLE.buildingSquash && MAP_STYLE.buildingSquash[key]) || 1;
-    bld.setOrigin(0.5, a).setPosition(bld.lotX, bld.lotY).setScale(ISO_W / 256, (ISO_W / 256) * sq);
+    const k = ISO_W / bld.frame.realWidth; // 圖片寬度不一定是 256（新畫的地標用 512，拉近比較清楚）
+    bld.setOrigin(0.5, a).setPosition(bld.lotX, bld.lotY).setScale(k, k * sq);
   }
 
   refreshTile(i) {
