@@ -142,12 +142,12 @@ MAP_STYLES[7] = {
 // 放到地圖上時，用這一排對齊地磚的左右兩個角（不用圖片最底下對齊，因為底座下面還有一段地基側面）
 const STYLE8_ANCHORS = {
   bopiliao: 0.569, chief: 0.62, cks: 0.595, longshan: 0.607, office: 0.621, presidential: 0.627,
-  redhouse: 0.594, site: 0.479, station: 0.631, taipei101: 0.758, xiahai: 0.559, palace: 0.581, airport: 0.646, ferriswheel: 0.606,
+  redhouse: 0.594, site: 0.479, station: 0.631, taipei101: 0.758, xiahai: 0.559, palace: 0.594, airport: 0.649, ferriswheel: 0.675,
 };
 // 底座上下壓扁成剛好 2:1（每張量出底座的寬高比，例如里長豪宅 1.73:1 → 高度乘 0.865）
 const STYLE8_SQUASH = {
   bopiliao: 0.928, chief: 0.865, cks: 0.853, longshan: 0.889, office: 0.842, presidential: 0.865,
-  redhouse: 1, site: 0.842, station: 0.877, taipei101: 0.853, xiahai: 0.853, palace: 1, airport: 1, ferriswheel: 1,
+  redhouse: 1, site: 0.842, station: 0.877, taipei101: 0.853, xiahai: 0.853, palace: 0.92, airport: 0.965, ferriswheel: 1,
 };
 MAP_STYLES[8] = { ...MAP_STYLES[7], fullTileBuildings: true, buildingAnchors: STYLE8_ANCHORS, buildingSquash: STYLE8_SQUASH }; // 里長、停車場、服務處的圖都有整塊地基，放大到跟地標一樣鋪滿一格
 // 預設風格（1）：原版的地面和顏色＋風格 8 的樹和地標建築。完全原版改成 ?style=0
