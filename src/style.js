@@ -1,7 +1,8 @@
 // =====================================================================
 // 畫面風格切換（測試中）
 // 網址後面加 ?style=2 或 ?style=3 就會用新風格，例如 https://albertybx.github.io/game02/?style=3
-// 沒加就是原本的風格，一般玩家看不到這個開關。
+// 沒加就是原本的風格（地面、顏色是原版，樹和地標建築用風格 8 的），一般玩家看不到這個開關。
+// ?style=0：完全原版（原本的樹和建築），留著比較用。
 //   風格 2：灰綠柔和（使用者用 GPT 重畫的地圖）
 //   風格 3：秋天的像素城市風（使用者的城市插畫參考），淺米色細邊線
 //   風格 4：跟風格 3 同一套素材，改成深色邊線
@@ -12,7 +13,7 @@
 // 新風格的圖放在 assets/style2/、assets/style3/，檔名和原本的一樣；STYLE_FILES 沒列到的圖就照用原本的。
 // =====================================================================
 const STYLE = (() => {
-  try { const v = Number(new URLSearchParams(window.location.search).get('style')); return [2, 3, 4, 5, 6, 7, 8].includes(v) ? v : 1; } catch (e) { return 1; }
+  try { const q = new URLSearchParams(window.location.search).get('style'); const v = q === null || q === '' ? 8 : Number(q); return [0, 1, 2, 3, 4, 5, 6, 7, 8].includes(v) ? v : 8; } catch (e) { return 8; } // 沒指定＝風格 8（2026-12-05 起）
 })();
 
 // 地面素材（風格 2、3 都有新圖）
@@ -43,7 +44,7 @@ const STYLE_DIR = { 2: 'style2', 3: 'style3', 4: 'style3', 5: 'style3', 6: 'styl
 
 // 圖片路徑：用新風格而且有新圖，就換成 assets/style2/、assets/style3/ 裡的
 function stylePath(path) {
-  if (STYLE === 8) {
+  if (STYLE === 8 || STYLE === 1) { // 預設風格也用使用者畫的地標
     const m = path.match(/^assets\/buildings\/(\w+)\.png$/);
     if (m && STYLE8_BUILDINGS.includes(m[1])) return `assets/style8/buildings/${m[1]}.png`;
   }
@@ -149,6 +150,10 @@ const STYLE8_SQUASH = {
   redhouse: 1, site: 0.842, station: 0.877, taipei101: 0.853, xiahai: 0.853,
 };
 MAP_STYLES[8] = { ...MAP_STYLES[7], fullTileBuildings: true, buildingAnchors: STYLE8_ANCHORS, buildingSquash: STYLE8_SQUASH }; // 里長、停車場、服務處的圖都有整塊地基，放大到跟地標一樣鋪滿一格
+// 預設風格（1）：原版的地面和顏色＋風格 8 的樹和地標建築。完全原版改成 ?style=0
+MAP_STYLES[0] = MAP_STYLES[1];
+MAP_STYLES[1] = { ...MAP_STYLES[1], trees: MAP_STYLES[8].trees, treeScale: MAP_STYLES[8].treeScale, treeJitter: MAP_STYLES[8].treeJitter,
+  fullTileBuildings: true, buildingAnchors: STYLE8_ANCHORS, buildingSquash: STYLE8_SQUASH };
 const MAP_STYLE = MAP_STYLES[STYLE];
 // 新台北地圖的山（Codex 畫的「層次版」山，一座一張；程式放到台北市裡離路遠的空草地）
 // [圖, 山腳左右兩角在圖片高度的哪裡（0＝最上、1＝最下）]

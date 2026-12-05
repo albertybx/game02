@@ -1526,11 +1526,17 @@ class GameScene extends Phaser.Scene {
   // 蓋到第 3 階段：從這一區的地標裡隨機抽一個（地圖上已經有的不再抽）
   // 開局：隨機挑幾塊空地（每區最多 1 塊）直接蓋好地標，沒有主人，誰先走到誰可以買
   placePrebuiltLandmarks() {
-    // 測試用：網址加 ?allbuilt=1 → 所有空地一開始都是完工地標（看全部建築的樣子）
-    let all = false;
-    try { all = new URLSearchParams(window.location.search).has('allbuilt'); } catch (e) { /* 沒有就算了 */ }
+    // 測試用：網址加 ?allbuilt=1 → 空地一開始都是完工地標（看全部建築的樣子）
+    //   新地圖只蓋「照真實位置指定好的地標」，還沒決定（未定）的空地維持空地，才不會同一區重複
+    // 新台北地圖：照真實位置指定好的地標，開局全部已經蓋好（沒有主人，大家搶）；未定的空地維持空地
+    let all = this.newMap && GAME_RULES.newMapAllBuilt;
+    try { if (new URLSearchParams(window.location.search).has('allbuilt')) all = true; } catch (e) { /* 沒有就算了 */ }
     if (all) {
-      TILES.forEach((t, i) => { if (t.type === 'property') { this.tileState[i].level = GAME_RULES.maxLevel; this.tileState[i].landmark = this.pickLandmark(i); } });
+      TILES.forEach((t, i) => {
+        if (t.type !== 'property' || (this.newMap && !t.landmark)) return;
+        this.tileState[i].level = GAME_RULES.maxLevel;
+        this.tileState[i].landmark = this.pickLandmark(i);
+      });
       return;
     }
     const n = this.newMap ? GAME_RULES.prebuiltLandmarksNew : GAME_RULES.prebuiltLandmarks;
