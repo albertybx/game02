@@ -10,6 +10,12 @@ class TitleScene extends Phaser.Scene {
     try { Object.assign(this.opts, JSON.parse(localStorage.getItem('options') || '{}')); } catch (e) { /* 讀不到就用預設 */ }
     if (!ROUND_OPTIONS.includes(this.opts.rounds)) this.opts.rounds = 30;
     this.opts.cast = normalizeCast(this.opts.cast);
+    // 測試用：網址加 ?map=new（或 ?map=classic）直接指定地圖
+    try {
+      const m = new URLSearchParams(window.location.search).get('map');
+      if (m === 'new' || m === 'taipei2') this.opts.map = 'taipei2';
+      if (m === 'classic') this.opts.map = 'classic';
+    } catch (e) { /* 沒有就算了 */ }
     this.rows = [];
   }
 
