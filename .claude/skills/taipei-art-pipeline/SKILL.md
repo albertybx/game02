@@ -47,7 +47,9 @@ description: 「台北政壇大富翁」專用的美術流程：用畫圖 AI（C
 - 地圖是斜 45 度等角地圖，**一格地磚是 2:1 的菱形**（`src/game.js` 的 `ISO_W = 128`、`ISO_H = 64`）
 - 建築的地基要剛好鋪滿這個菱形，牆、台階、屋簷都沿著菱形的兩條斜邊（約 26.6 度）
 - 光從左上方來：左牆亮、右牆暗
-- 原圖存成**寬 256** 的透明 PNG（現有建築都是 256 寬）
+- 原圖存成**寬 512** 的透明 PNG（2026-12-07 起的規格；舊建築是 256 寬，等畫風全部定案再補成 512）。
+  原因：電腦放到最大時一棟建築會顯示成約 550 點寬，256 寬的圖要硬拉大兩倍會糊；512 寬幾乎不用拉大。
+  程式用圖片實際寬度算縮放（`ISO_W / bld.frame.realWidth`），換大圖不用改程式；`STYLE8_ANCHORS` 等是比例，也不用改。
 - 遊戲裡蓋好的地標縮成寬 `ISO_W - 6 = 122`（`refreshBuilding`），對齊方式是圖片底部中間＝菱形下方頂點
 
 ### 角色、戰將（`assets/characters/char*.png`、`assets/generals/gen*.png`）
@@ -84,7 +86,7 @@ description: 「台北政壇大富翁」專用的美術流程：用畫圖 AI（C
 6. **檢查**：疊 ±26.57° 格線和紅色菱形，地面邊、牆腳、屋簷都要平行，再給使用者看。
 - 舊的程式排列範例 `scripts/iso_compose_example.py` 只留著參考格子座標的算法，成品不要用它排。
 - **像素大小要統一**：成品必須跟總統府、中正紀念堂一樣粗（底座約 190 格像素、每格約 5×5／1024 畫布）。細像素的圖放進遊戲拉近會糊、跟舊地標不搭（使用者 2026-12-05 要求統一）。
-  不要用程式縮成粗像素（外框會斷、變髒）；請 Codex 用 image_gen 編輯原圖改粗，給它總統府放大 4 倍當參考。粗像素版縮成 256 寬放進遊戲。
+  不要用程式縮成粗像素（外框會斷、變髒）；請 Codex 用 image_gen 編輯原圖改粗，給它總統府放大 4 倍當參考。粗像素版縮成 512 寬放進遊戲。
 - 第一個用這個流程完成的是松山機場（地面選版本 1）。
 
 ## 四、做一張新圖的流程
@@ -106,7 +108,7 @@ description: 「台北政壇大富翁」專用的美術流程：用畫圖 AI（C
    - `codex exec` 的 `-i` 會把後面所有參數都當成圖片，所以**指示要放在 `-i` 前面**，最後加 `< /dev/null`
 4. **後製**：用 `scripts/cutout.py` 去背、裁切、縮成規格寬度，並產生遊戲大小的預覽
    ```bash
-   python3 -I .claude/skills/taipei-art-pipeline/scripts/cutout.py out/gen_cks_2.png cks_new.png --width 256 --preview cks_preview.png --game-width 122
+   python3 -I .claude/skills/taipei-art-pipeline/scripts/cutout.py out/gen_cks_2.png cks_new.png --width 512 --preview cks_preview.png --game-width 122
    ```
    去背是從四邊往內找連在一起的白色，所以建築裡的白牆不會被挖掉。邊緣如果有白邊，可以調 `--threshold`。
 5. **給使用者看**：做一張「放大圖＋遊戲實際大小＋現在的版本」並排的比較圖。手機上看，字要用 `assets/fonts/Cubic_11.woff2`（PIL 讀不了 woff2，要先用 fontTools 轉成 ttf）。
