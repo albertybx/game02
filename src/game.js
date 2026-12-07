@@ -679,7 +679,7 @@ class GameScene extends Phaser.Scene {
       hit.setInteractive();
       this.addNameZone(hit, i);
       hit.on('pointerup', (p) => {
-        if (p.getDistance() < 12) this.showTileInfo(i);
+        if (p.getDistance() < 12 * RS) this.showTileInfo(i);
       });
     });
   }
@@ -954,7 +954,7 @@ class GameScene extends Phaser.Scene {
     zone.setInteractive();
     zone.on('pointerover', (p) => { if (!p.wasTouch) this.showNameTag(i); });
     zone.on('pointerout', (p) => { if (!p.wasTouch) this.hideNameTag(i); });
-    zone.on('pointerup', (p) => { if (p.getDistance() < 12) this.showNameTag(i, 2500); });
+    zone.on('pointerup', (p) => { if (p.getDistance() < 12 * RS) this.showNameTag(i, 2500); });
   }
 
   showNameTag(i, autoHide = 0) {
@@ -968,7 +968,7 @@ class GameScene extends Phaser.Scene {
     const cell = (t.type === 'property' || t.type === 'chief') && this.lotCell(i) ? this.lotCell(i) : this.ringCell(i);
     const { x, y } = this.iso(cell.col, cell.row);
     this.nameTag.setText(`${this.tileName(i)}${t.district && !this.tileName(i).startsWith(t.district) ? `・${t.district}` : ''}`)
-      .setPosition(x, y - 46).setScale(1 / Math.max(this.cameras.main.zoom, 0.8)).setVisible(true);
+      .setPosition(x, y - 46).setScale(1 / Math.max(this.cameras.main.zoom / RS, 0.8)).setVisible(true);
     this.nameTagFor = i;
     if (this.nameTagTimer) this.nameTagTimer.remove();
     this.nameTagTimer = autoHide ? this.time.delayedCall(autoHide, () => this.hideNameTag(i)) : null;
@@ -1015,7 +1015,7 @@ class GameScene extends Phaser.Scene {
     const minY = Math.min(...pts.map((q) => q.y)) - 900;
     const maxY = Math.max(...pts.map((q) => q.y)) + 900;
     cam.setBounds(minX, minY, maxX - minX, maxY - minY);
-    cam.setZoom(ZOOM.start);
+    cam.setZoom(ZOOM.start * RS); // 高解析度測試時，鏡頭倍數都多乘 RS（玩家看到的大小不變）
     this.dragging = false;
     this.input.addPointer(1); // 允許兩指（縮放用）
     // 用瀏覽器自己的觸控數量確認是不是真的兩指
@@ -1043,7 +1043,7 @@ class GameScene extends Phaser.Scene {
       if (!p.isDown || !this.dragStart) return;
       const dx = p.x - this.dragStart.x;
       const dy = p.y - this.dragStart.y;
-      if (!this.dragging && Math.hypot(dx, dy) < 12) return;
+      if (!this.dragging && Math.hypot(dx, dy) < 12 * RS) return;
       this.dragging = true;
       this.stopFollow();
       cam.setScroll(this.dragStart.sx - dx / cam.zoom, this.dragStart.sy - dy / cam.zoom);
@@ -1055,7 +1055,7 @@ class GameScene extends Phaser.Scene {
 
   // 鏡頭跟著角色，讓角色出現在「地圖看得到的範圍」中間（不被介面擋住）
   followOffset() {
-    const z = this.cameras.main.zoom;
+    const z = this.cameras.main.zoom / RS;
     const cx = MAP_VIEW.x + MAP_VIEW.w / 2 - W / 2;
     const cy = MAP_VIEW.y + MAP_VIEW.h / 2 + 30 - H / 2;
     // 角色在螢幕上的位置 = 畫面中心 + 偏移 × 放大倍率，所以偏移要除以放大倍率
@@ -1094,7 +1094,7 @@ class GameScene extends Phaser.Scene {
   // 放大縮小（按鈕、兩指、滑鼠滾輪都用這個）
   setZoom(z) {
     const cam = this.cameras.main;
-    cam.setZoom(Phaser.Math.Clamp(z, ZOOM.min, ZOOM.max));
+    cam.setZoom(Phaser.Math.Clamp(z, ZOOM.min * RS, ZOOM.max * RS));
   }
 
   // ---------- 棋子 ----------

@@ -6,8 +6,8 @@ function startGame() {
   window.__game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
-    width: W,
-    height: H,
+    width: Math.round(W * RS), // 高解析度測試（?hd=1）時畫布比較大，見 common.js 的 RS
+    height: Math.round(H * RS),
     backgroundColor: '#1d2b53',
     // 縮放用「混色」的平滑模式（2026-12-07 起預設；縮放、移動時像素格點不會跳）
     // 網址加 ?smooth=0：改回「挑最近的像素」的像素模式（邊緣銳利，但縮放時格點會跳）
