@@ -9,8 +9,9 @@ function startGame() {
     width: W,
     height: H,
     backgroundColor: '#1d2b53',
-    // 網址加 ?smooth=1：縮放用平滑模式（測試中，比較會不會比較沒有毛邊）
-    ...(new URLSearchParams(window.location.search).get('smooth') === '1' ? { pixelArt: false, antialias: true } : { pixelArt: true }),
+    // 縮放用「混色」的平滑模式（2026-12-07 起預設；縮放、移動時像素格點不會跳）
+    // 網址加 ?smooth=0：改回「挑最近的像素」的像素模式（邊緣銳利，但縮放時格點會跳）
+    ...(new URLSearchParams(window.location.search).get('smooth') === '0' ? { pixelArt: true } : { pixelArt: false, antialias: true }),
     audio: { noAudio: true }, // 遊戲聲音都是自己合成的（common.js、music.js），不用 Phaser 的聲音，免得搶走手機的音樂
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [TitleScene, GameScene, HudScene],
