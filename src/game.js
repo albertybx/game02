@@ -1016,6 +1016,7 @@ class GameScene extends Phaser.Scene {
     const maxY = Math.max(...pts.map((q) => q.y)) + 900;
     cam.setBounds(minX, minY, maxX - minX, maxY - minY);
     cam.setZoom(ZOOM.start);
+    cam.setRoundPixels(true); // 鏡頭位置對齊整數像素（整數倍放大時，移動畫面也不會閃）
     this.dragging = false;
     this.input.addPointer(1); // 允許兩指（縮放用）
     // 用瀏覽器自己的觸控數量確認是不是真的兩指
@@ -1050,7 +1051,12 @@ class GameScene extends Phaser.Scene {
     });
     this.input.on('pointerup', () => { this.dragStart = null; this.pinch = null; });
     // 電腦：滑鼠滾輪縮放
-    this.input.on('wheel', (pointer, objs, dx, dy) => this.setZoom(cam.zoom * (dy > 0 ? 0.9 : 1.1)));
+    // 觸控板一次會送很多滾動事件：隔 180 毫秒才跳一段
+    this.input.on('wheel', (pointer, objs, dx, dy) => {
+      if (!dy || this.time.now - (this.lastWheel || 0) < 180) return;
+      this.lastWheel = this.time.now;
+      this.zoomStep(dy > 0 ? -1 : 1);
+    });
   }
 
   // 鏡頭跟著角色，讓角色出現在「地圖看得到的範圍」中間（不被介面擋住）
@@ -1092,9 +1098,21 @@ class GameScene extends Phaser.Scene {
   }
 
   // 放大縮小（按鈕、兩指、滑鼠滾輪都用這個）
+  // 會吸附到最接近的固定倍數（ZOOM.levels）
   setZoom(z) {
     const cam = this.cameras.main;
-    cam.setZoom(Phaser.Math.Clamp(z, ZOOM.min, ZOOM.max));
+    z = Phaser.Math.Clamp(z, ZOOM.min, ZOOM.max);
+    if (!ZOOM_FREE) z = ZOOM.levels.reduce((a, b) => (Math.abs(Math.log(b / z)) < Math.abs(Math.log(a / z)) ? b : a));
+    if (z !== cam.zoom) cam.setZoom(z);
+  }
+
+  // 按鈕、滑鼠滾輪：往上或往下跳一段
+  zoomStep(dir) {
+    const cam = this.cameras.main;
+    if (ZOOM_FREE) { this.setZoom(cam.zoom * (dir > 0 ? 1.2 : 1 / 1.2)); return; }
+    const L = ZOOM.levels;
+    const k = L.reduce((best, v, i) => (Math.abs(v - cam.zoom) < Math.abs(L[best] - cam.zoom) ? i : best), 0);
+    this.setZoom(L[Phaser.Math.Clamp(k + dir, 0, L.length - 1)]);
   }
 
   // ---------- 棋子 ----------

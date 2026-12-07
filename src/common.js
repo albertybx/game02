@@ -12,7 +12,10 @@ const TALL_DY = LANDSCAPE ? 0 : Math.round((H - 1120) / 2);
 // 扣掉介面之後，地圖看得到的範圍（角色會出現在這塊的中間）
 const MAP_VIEW = LANDSCAPE ? { x: 300, y: 0, w: 980, h: 630 } : { x: 0, y: 136, w: 720, h: H - 250 - 136 };
 // 地圖鏡頭的預設放大倍率、最小、最大
-const ZOOM = { start: LANDSCAPE ? 1.15 : 1.65, min: 0.6, max: 2.4 };
+// 放大倍數只用固定幾段（像素圖在整數倍 1、2 倍最清楚；不再連續縮放，格點才不會一直跳動）
+// 網址加 ?zoom=free 可以改回連續縮放比較
+const ZOOM_FREE = new URLSearchParams(window.location.search).get('zoom') === 'free';
+const ZOOM = { start: LANDSCAPE ? 1 : 1.5, min: 0.6, max: 2.5, levels: [0.6, 0.75, 1, 1.5, 2, 2.5] };
 const TILE = 120;           // 每格大小
 const BOARD = 6;            // 地圖每邊 6 格（含角落）→ 一圈 20 格
 const FONT = 'Cubic11, monospace';
