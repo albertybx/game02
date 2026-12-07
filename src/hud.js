@@ -17,6 +17,7 @@ class HudScene extends Phaser.Scene {
   }
 
   create() {
+    hdCamera(this);
     this.drawPanels();
     this.drawBottom();
     this.choiceLayer = this.add.container(0, 0).setDepth(20);

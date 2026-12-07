@@ -39,6 +39,7 @@ class TitleScene extends Phaser.Scene {
     makeDiceTextures(this);
 
     this.cameras.main.setBackgroundColor(COLORS.bg);
+    hdCamera(this);
     this.drawSkyline();
 
     // 背景音樂：點一下畫面任何地方就會開始（瀏覽器規定要先點過才能有聲音）

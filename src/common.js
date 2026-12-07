@@ -9,6 +9,23 @@ const W = LANDSCAPE ? 1280 : 720;
 const H = LANDSCAPE ? 760 : Math.round(Phaser.Math.Clamp(720 * window.innerHeight / window.innerWidth, 1040, 1560));
 // 直版內容是照 1120 高設計的，畫面比較高時，標題和結算畫面往下移一半的差距，保持置中
 const TALL_DY = LANDSCAPE ? 0 : Math.round((H - 1120) / 2);
+// 高解析度（測試中，網址加 ?hd=1）：照這支手機（或電腦）螢幕實際的點數來畫，不再先畫成小圖再放大。
+// RS＝畫布比版面大幾倍。每支手機打開時自己算；最多 2.5 倍，免得太吃效能。版面的座標還是 W×H，各場景的鏡頭放大 RS 倍。
+const RS = (() => {
+  try {
+    if (new URLSearchParams(window.location.search).get('hd') !== '1') return 1;
+    const fit = Math.min(window.innerWidth / W, window.innerHeight / H);
+    return Phaser.Math.Clamp(Math.round(fit * (window.devicePixelRatio || 1) * 100) / 100, 1, 2.5);
+  } catch (e) { return 1; }
+})();
+// 高解析度時：文字也用高解析度畫，場景鏡頭放大 RS 倍，讓 W×H 的版面剛好鋪滿畫布
+if (RS > 1) {
+  const addText = Phaser.GameObjects.GameObjectFactory.prototype.text;
+  Phaser.GameObjects.GameObjectFactory.prototype.text = function (...args) { return addText.apply(this, args).setResolution(RS); };
+}
+function hdCamera(scene) {
+  if (RS > 1) scene.cameras.main.setZoom(RS).centerOn(W / 2, H / 2);
+}
 // 扣掉介面之後，地圖看得到的範圍（角色會出現在這塊的中間）
 const MAP_VIEW = LANDSCAPE ? { x: 300, y: 0, w: 980, h: 630 } : { x: 0, y: 136, w: 720, h: H - 250 - 136 };
 // 地圖鏡頭的預設放大倍率、最小、最大
