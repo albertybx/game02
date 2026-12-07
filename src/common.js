@@ -29,7 +29,7 @@ function hdCamera(scene) {
 // 扣掉介面之後，地圖看得到的範圍（角色會出現在這塊的中間）
 const MAP_VIEW = LANDSCAPE ? { x: 300, y: 0, w: 980, h: 630 } : { x: 0, y: 136, w: 720, h: H - 250 - 136 };
 // 地圖鏡頭的預設放大倍率、最小、最大
-const ZOOM = { start: LANDSCAPE ? 1.15 : 1.65, min: 0.6, max: 2.4 };
+const ZOOM = { start: LANDSCAPE ? 1.15 : 1.65, min: 0.6, max: 2.9 }; // 最大倍數 2.4 → 2.9（使用者想拉近一點比較）
 const TILE = 120;           // 每格大小
 const BOARD = 6;            // 地圖每邊 6 格（含角落）→ 一圈 20 格
 const FONT = 'Cubic11, monospace';
