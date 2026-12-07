@@ -11,11 +11,16 @@ const H = LANDSCAPE ? 760 : Math.round(Phaser.Math.Clamp(720 * window.innerHeigh
 const TALL_DY = LANDSCAPE ? 0 : Math.round((H - 1120) / 2);
 // 高解析度（測試中，網址加 ?hd=1）：照這支手機（或電腦）螢幕實際的點數來畫，不再先畫成小圖再放大。
 // RS＝畫布比版面大幾倍。每支手機打開時自己算；最多 2.5 倍，免得太吃效能。版面的座標還是 W×H，各場景的鏡頭放大 RS 倍。
+const MAX_CANVAS_PIXELS = Number(new URLSearchParams(window.location.search).get('px')) || 2.4e6; // ?px= 測試用
 const RS = (() => {
   try {
-    if (new URLSearchParams(window.location.search).get('hd') !== '1') return 1;
+    const q = new URLSearchParams(window.location.search).get('hd');
+    if (q === '0') return 1; // ?hd=0：關掉高解析度（2026-12-07 起預設開）
     const fit = Math.min(window.innerWidth / W, window.innerHeight / H);
-    return Phaser.Math.Clamp(Math.round(fit * (window.devicePixelRatio || 1) * 100) / 100, 1, 2.5);
+    const want = fit * (window.devicePixelRatio || 1);
+    // 畫布最多約 240 萬點（手機大約剛好；電腦大螢幕原本會到 500 萬點，太吃效能、移動會慢半拍）
+    const cap = Math.sqrt(MAX_CANVAS_PIXELS / (W * H));
+    return Phaser.Math.Clamp(Math.round(Math.min(want, cap) * 100) / 100, 1, 2.5);
   } catch (e) { return 1; }
 })();
 // 高解析度時：文字也用高解析度畫，場景鏡頭放大 RS 倍，讓 W×H 的版面剛好鋪滿畫布
