@@ -90,8 +90,8 @@ class HudScene extends Phaser.Scene {
     // 右上角：選戰指南、放大、縮小、音樂
     makeButton(this, W - 12 - 76, top + 22, 152, 44, '選戰指南', { fill: 0xffec27, fontSize: '22px', onClick: () => showGuide() });
     const zx = W - 42;
-    makeButton(this, zx, top + 82, 60, 54, '＋', { fill: 0xfff1e8, fontSize: '32px', onClick: () => this.gs.zoomStep(1) });
-    makeButton(this, zx, top + 146, 60, 54, '－', { fill: 0xfff1e8, fontSize: '32px', onClick: () => this.gs.zoomStep(-1) });
+    makeButton(this, zx, top + 82, 60, 54, '＋', { fill: 0xfff1e8, fontSize: '32px', onClick: () => this.gs.setZoom(this.gs.cameras.main.zoom * 1.2) });
+    makeButton(this, zx, top + 146, 60, 54, '－', { fill: 0xfff1e8, fontSize: '32px', onClick: () => this.gs.setZoom(this.gs.cameras.main.zoom / 1.2) });
     makeMusicButton(this, zx, top + 210);
     makeButton(this, zx, top + 274, 60, 54, '戰將', { fill: 0xffa300, fontSize: '20px', onClick: () => this.gs.generals.showRoster() });
     makeButton(this, zx, top + 338, 60, 54, '紀錄', { fill: 0x29adff, fontSize: '20px', onClick: () => this.showLog() });
