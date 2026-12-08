@@ -38,7 +38,7 @@ const STYLE_FILES = {
 };
 // 風格 8：使用者自己畫的地標建築（assets/style8/buildings/，檔名跟原本一樣）
 const STYLE8_BUILDINGS = ['station', 'presidential', 'cks', 'longshan', 'redhouse', 'bopiliao', 'xiahai', 'taipei101',
-  'chief', 'office', 'site', 'palace', 'airport', 'ferriswheel', 'nightmarket']; // ferriswheel＝美麗華摩天輪（使用者 GPT 畫）、palace＝故宮（使用者 GPT 畫）、airport＝松山機場（Codex 新流程）；里長格＝地方勢力、蓋到第 2 階段＝服務處、第 1 階段（原本的工地）＝平面停車場
+  'chief', 'office', 'site', 'palace', 'airport', 'ferriswheel']; // ferriswheel＝美麗華摩天輪（使用者 GPT 畫）、palace＝故宮（使用者 GPT 畫）、airport＝松山機場（Codex 新流程）；里長格＝地方勢力、蓋到第 2 階段＝服務處、第 1 階段（原本的工地）＝平面停車場
 // 每個風格的圖放在哪個資料夾（風格 4 共用風格 3 的圖）
 const STYLE_DIR = { 2: 'style2', 3: 'style3', 4: 'style3', 5: 'style3', 6: 'style6', 7: 'style6', 8: 'style6' };
 
@@ -142,12 +142,12 @@ MAP_STYLES[7] = {
 // 放到地圖上時，用這一排對齊地磚的左右兩個角（不用圖片最底下對齊，因為底座下面還有一段地基側面）
 const STYLE8_ANCHORS = {
   bopiliao: 0.569, chief: 0.62, cks: 0.595, longshan: 0.607, office: 0.621, presidential: 0.627,
-  redhouse: 0.594, site: 0.479, station: 0.631, taipei101: 0.758, xiahai: 0.559, palace: 0.594, airport: 0.649, ferriswheel: 0.675, nightmarket: 0.609,
+  redhouse: 0.594, site: 0.479, station: 0.631, taipei101: 0.758, xiahai: 0.559, palace: 0.594, airport: 0.649, ferriswheel: 0.675,
 };
 // 底座上下壓扁成剛好 2:1（每張量出底座的寬高比，例如里長豪宅 1.73:1 → 高度乘 0.865）
 const STYLE8_SQUASH = {
   bopiliao: 0.928, chief: 0.865, cks: 0.853, longshan: 0.889, office: 0.842, presidential: 0.865,
-  redhouse: 1, site: 0.842, station: 0.877, taipei101: 0.853, xiahai: 0.853, palace: 0.92, airport: 0.965, ferriswheel: 1, nightmarket: 0.966,
+  redhouse: 1, site: 0.842, station: 0.877, taipei101: 0.853, xiahai: 0.853, palace: 0.92, airport: 0.965, ferriswheel: 1,
 };
 MAP_STYLES[8] = { ...MAP_STYLES[7], fullTileBuildings: true, buildingAnchors: STYLE8_ANCHORS, buildingSquash: STYLE8_SQUASH }; // 里長、停車場、服務處的圖都有整塊地基，放大到跟地標一樣鋪滿一格
 // 預設風格（1）：原版的地面和顏色＋風格 8 的樹和地標建築。完全原版改成 ?style=0
