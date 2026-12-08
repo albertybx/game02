@@ -11,7 +11,8 @@ const H = LANDSCAPE ? 760 : Math.round(Phaser.Math.Clamp(720 * window.innerHeigh
 const TALL_DY = LANDSCAPE ? 0 : Math.round((H - 1120) / 2);
 // 高解析度（測試中，網址加 ?hd=1）：照這支手機（或電腦）螢幕實際的點數來畫，不再先畫成小圖再放大。
 // RS＝畫布比版面大幾倍。每支手機打開時自己算；最多 2.5 倍，免得太吃效能。版面的座標還是 W×H，各場景的鏡頭放大 RS 倍。
-const MAX_CANVAS_PIXELS = Number(new URLSearchParams(window.location.search).get('px')) || 2.4e6; // ?px= 測試用
+// 畫布最多幾點：手機 240 萬點；電腦（橫版）130 萬點，電腦開到 200 萬點以上會延遲（使用者 2026-12-08 回報）。?px= 測試用
+const MAX_CANVAS_PIXELS = Number(new URLSearchParams(window.location.search).get('px')) || (LANDSCAPE ? 1.3e6 : 2.4e6);
 const RS = (() => {
   try {
     const q = new URLSearchParams(window.location.search).get('hd');
