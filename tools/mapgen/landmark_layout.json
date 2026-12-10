@@ -54,6 +54,22 @@
       23.8,
       19.3
      ]
+    },
+    {
+     "tile": 132,
+     "key": "skm",
+     "name": "新光三越",
+     "new": true,
+     "was": "chance",
+     "grid": null
+    },
+    {
+     "tile": 106,
+     "key": "watermuseum",
+     "name": "自來水博物館",
+     "new": true,
+     "was": "chance",
+     "grid": null
     }
    ]
   },
@@ -278,6 +294,22 @@
       18.1,
       6.9
      ]
+    },
+    {
+     "tile": 26,
+     "key": "ciyou",
+     "name": "士林慈諴宮",
+     "new": true,
+     "was": "fate",
+     "grid": null
+    },
+    {
+     "tile": 45,
+     "key": "tpac",
+     "name": "台北表演藝術中心",
+     "new": true,
+     "was": "fate",
+     "grid": null
     }
    ]
   },
@@ -333,6 +365,14 @@
      "name": "未定",
      "new": true,
      "was": "property",
+     "grid": null
+    },
+    {
+     "tile": 35,
+     "key": "beitouspring",
+     "name": "北投溫泉",
+     "new": true,
+     "was": "chance",
      "grid": null
     }
    ]
@@ -502,6 +542,14 @@
      "new": true,
      "was": "property",
      "grid": null
+    },
+    {
+     "tile": 72,
+     "key": "lalaport",
+     "name": "南港LaLaport",
+     "new": true,
+     "was": "chance",
+     "grid": null
     }
    ]
   },
@@ -558,6 +606,14 @@
       29.3,
       16.3
      ]
+    },
+    {
+     "tile": 86,
+     "key": "dome",
+     "name": "台北大巨蛋",
+     "new": true,
+     "was": "chance",
+     "grid": null
     }
    ]
   },
@@ -613,6 +669,22 @@
      "name": "未定",
      "new": true,
      "was": "property",
+     "grid": null
+    },
+    {
+     "tile": 92,
+     "key": "zhinan",
+     "name": "指南宮",
+     "new": true,
+     "was": "fate",
+     "grid": null
+    },
+    {
+     "tile": 97,
+     "key": "maokongtea",
+     "name": "貓空茶坊",
+     "new": true,
+     "was": "chance",
      "grid": null
     }
    ]

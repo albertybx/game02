@@ -244,6 +244,8 @@ const LANDMARKS = {
     { key: 'station', name: '台北車站', effect: 'hub' },
     { key: 'presidential', name: '總統府', effect: 'gov' },
     { key: 'cks', name: '中正紀念堂', effect: 'culture' },
+    { key: 'skm', name: '新光三越', effect: 'market' }, // 2026-12-10 新增（取代一格機會／命運）
+    { key: 'watermuseum', name: '自來水博物館', effect: 'culture' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   萬華區: [
     { key: 'longshan', name: '龍山寺', effect: 'temple' },
@@ -264,11 +266,14 @@ const LANDMARKS = {
     { key: 'palace', name: '故宮博物院', effect: 'culture' },
     { key: 'nightmarket', name: '士林夜市', effect: 'market' },
     { key: 'shilinresidence', name: '士林官邸', effect: 'gov' },
+    { key: 'ciyou', name: '士林慈諴宮', effect: 'temple' }, // 2026-12-10 新增（取代一格機會／命運）
+    { key: 'tpac', name: '台北表演藝術中心', effect: 'culture' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   北投區: [
     { key: 'beitou', name: '北投溫泉博物館', effect: 'tourist' },
     { key: 'beitoulibrary', name: '北投圖書館', effect: 'culture' },
     { key: 'guandu', name: '關渡宮', effect: 'temple' },
+    { key: 'beitouspring', name: '北投溫泉', effect: 'tourist' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   內湖區: [
     { key: 'ferriswheel', name: '美麗華摩天輪', effect: 'tourist' },
@@ -284,16 +289,20 @@ const LANDMARKS = {
     { key: 'nangangexpo', name: '南港展覽館', effect: 'tourist' },
     { key: 'sinica', name: '中央研究院', effect: 'culture' },
     { key: 'nangangstation', name: '南港車站', effect: 'hub' },
+    { key: 'lalaport', name: '南港LaLaport', effect: 'market' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   信義區: [
     { key: 'taipei101', name: '台北101', effect: 'tourist' },
     { key: 'sunyatsen', name: '國父紀念館', effect: 'culture' },
     { key: 'cityhall', name: '台北市政府', effect: 'gov' },
+    { key: 'dome', name: '台北大巨蛋', effect: 'tourist' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   文山區: [
     { key: 'zoo', name: '台北市立動物園', effect: 'tourist' },
     { key: 'maokong', name: '貓空纜車', effect: 'hub' },
     { key: 'nccu', name: '政治大學', effect: 'culture' },
+    { key: 'zhinan', name: '指南宮', effect: 'temple' }, // 2026-12-10 新增（取代一格機會／命運）
+    { key: 'maokongtea', name: '貓空茶坊', effect: 'tourist' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   大安區: [
     { key: 'daanpark', name: '大安森林公園', effect: 'tourist' },
@@ -566,6 +575,15 @@ const BUILDING_IMAGES = {
   cks: 'assets/buildings/cks.png',
   presidential: 'assets/buildings/presidential.png',
   taipei101: 'assets/buildings/taipei101.png',
+  skm: 'assets/style8/buildings/skm.png', // 新光三越（使用者用 Nano Banana 畫，2026-12-10）
+  watermuseum: 'assets/style8/buildings/watermuseum.png', // 自來水博物館（使用者用 Nano Banana 畫，2026-12-10）
+  dome: 'assets/style8/buildings/dome.png', // 台北大巨蛋（使用者用 Nano Banana 畫，2026-12-10）
+  lalaport: 'assets/style8/buildings/lalaport.png', // 南港LaLaport（使用者用 Nano Banana 畫，2026-12-10）
+  beitouspring: 'assets/style8/buildings/beitouspring.png', // 北投溫泉（使用者用 Nano Banana 畫，2026-12-10）
+  ciyou: 'assets/style8/buildings/ciyou.png', // 士林慈諴宮（使用者用 Nano Banana 畫，2026-12-10）
+  tpac: 'assets/style8/buildings/tpac.png', // 台北表演藝術中心（使用者用 Nano Banana 畫，2026-12-10）
+  zhinan: 'assets/style8/buildings/zhinan.png', // 指南宮（使用者用 Nano Banana 畫，2026-12-10）
+  maokongtea: 'assets/style8/buildings/maokongtea.png', // 貓空茶坊（使用者用 Nano Banana 畫，2026-12-10）
   chief: 'assets/buildings/chief.png',     // 里長辦公處（12 區共用）
   talent: 'assets/buildings/talent.png',   // 戰將招募站（造勢小舞台）
   quiz: 'assets/buildings/quiz.png',       // 英文挑戰格（小黑板和書）
