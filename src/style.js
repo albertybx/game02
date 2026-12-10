@@ -45,10 +45,18 @@ const STYLE8_BUILDINGS = ['station', 'presidential', 'cks', 'longshan', 'redhous
 const STYLE_DIR = { 2: 'style2', 3: 'style3', 4: 'style3', 5: 'style3', 6: 'style6', 7: 'style6', 8: 'style6' };
 
 // 圖片路徑：用新風格而且有新圖，就換成 assets/style2/、assets/style3/ 裡的
+// 測試：網址加 ?bld=A（外框加深）或 ?bld=B（外框加深＋對比、飽和度提高），新畫的 512 寬建築改用 buildings_A／buildings_B 的版本（2026-12-10）
+const BLD_VARIANT = ['A', 'B'].includes(new URLSearchParams(location.search).get('bld')) ? new URLSearchParams(location.search).get('bld') : null;
+const BLD_VARIANT_KEYS = new Set(['airport', 'arena', 'artmuseum', 'beitou', 'beitoulibrary', 'beitouspring', 'bishan', 'chief', 'cityhall', 'ciyou', 'dadaocheng', 'dihua', 'dome', 'ferriswheel', 'grandhotel', 'guandu', 'lalaport', 'longshan', 'maokongtea', 'nangangexpo', 'nccu', 'nightmarket', 'ntu', 'palace', 'presidential', 'raohe', 'shilinresidence', 'skm', 'sunyatsen', 'tpac', 'watermuseum', 'xingtian', 'zhinan', 'zoo']);
+function bldVariant(p) {
+  const m = BLD_VARIANT && p.match(/^assets\/style8\/buildings\/(\w+)\.png$/);
+  return m && BLD_VARIANT_KEYS.has(m[1]) ? `assets/style8/buildings_${BLD_VARIANT}/${m[1]}.png` : p;
+}
 function stylePath(path) {
   if (STYLE === 8 || STYLE === 1) { // 預設風格也用使用者畫的地標
     const m = path.match(/^assets\/buildings\/(\w+)\.png$/);
-    if (m && STYLE8_BUILDINGS.includes(m[1])) return `assets/style8/buildings/${m[1]}.png`;
+    if (m && STYLE8_BUILDINGS.includes(m[1])) return bldVariant(`assets/style8/buildings/${m[1]}.png`);
+    if (path.startsWith('assets/style8/buildings/')) return bldVariant(path);
   }
   return STYLE > 1 && STYLE_FILES[STYLE].has(path) ? path.replace('assets/', `assets/${STYLE_DIR[STYLE]}/`) : path;
 }
