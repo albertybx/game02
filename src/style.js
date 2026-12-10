@@ -40,7 +40,7 @@ const STYLE_FILES = {
 // 2026-12-10：再加入使用者用 Nano Banana 畫的 12 張（大稻埕碼頭、台大、北投圖書館、政大、北投溫泉博物館、士林夜市、市政府、行天宮、小巨蛋、關渡宮、迪化街、北美館），並換掉龍山寺、美麗華、總統府、故宮
 const STYLE8_BUILDINGS = ['station', 'presidential', 'cks', 'longshan', 'redhouse', 'bopiliao', 'xiahai', 'taipei101',
   'chief', 'office', 'site', 'palace', 'airport', 'ferriswheel', 'nangangexpo', 'dadaocheng', 'ntu', 'beitoulibrary', 'nccu', 'beitou', 'nightmarket', 'cityhall', 'xingtian', 'arena', 'guandu', 'dihua', 'artmuseum',
-  'grandhotel', 'shilinresidence', 'raohe']; // 2026-12-09 起：airport＝松山機場、ferriswheel＝美麗華、chief＝里長格（頭人厝＋大榕樹）、nangangexpo＝南港展覽館，都是使用者用 Nano Banana 畫的；舊註解：ferriswheel＝美麗華摩天輪（使用者 GPT 畫）、palace＝故宮（使用者 GPT 畫）、airport＝松山機場（Codex 新流程）；里長格＝地方勢力、蓋到第 2 階段＝服務處、第 1 階段（原本的工地）＝平面停車場
+  'grandhotel', 'shilinresidence', 'raohe', 'zoo', 'sunyatsen', 'bishan']; // 2026-12-09 起：airport＝松山機場、ferriswheel＝美麗華、chief＝里長格（頭人厝＋大榕樹）、nangangexpo＝南港展覽館，都是使用者用 Nano Banana 畫的；舊註解：ferriswheel＝美麗華摩天輪（使用者 GPT 畫）、palace＝故宮（使用者 GPT 畫）、airport＝松山機場（Codex 新流程）；里長格＝地方勢力、蓋到第 2 階段＝服務處、第 1 階段（原本的工地）＝平面停車場
 // 每個風格的圖放在哪個資料夾（風格 4 共用風格 3 的圖）
 const STYLE_DIR = { 2: 'style2', 3: 'style3', 4: 'style3', 5: 'style3', 6: 'style6', 7: 'style6', 8: 'style6' };
 
@@ -148,7 +148,8 @@ const STYLE8_ANCHORS = {
   nangangexpo: 0.572, dadaocheng: 0.513, ntu: 0.536, beitoulibrary: 0.583, nccu: 0.535, beitou: 0.626,
   nightmarket: 0.636, cityhall: 0.616, xingtian: 0.532, arena: 0.559, guandu: 0.629, dihua: 0.631, artmuseum: 0.532,
   grandhotel: 0.554, shilinresidence: 0.552, skm: 0.773, raohe: 0.594, lalaport: 0.583, beitouspring: 0.583,
-  ciyou: 0.653, tpac: 0.678, zhinan: 0.67, maokongtea: 0.666, watermuseum: 0.583, dome: 0.532,
+  ciyou: 0.653, tpac: 0.678, zhinan: 0.67, maokongtea: 0.666, watermuseum: 0.583, dome: 0.532, zoo: 0.595,
+  sunyatsen: 0.579, bishan: 0.615,
 };
 // 底座上下壓扁成剛好 2:1（每張量出底座的寬高比，例如里長豪宅 1.73:1 → 高度乘 0.865）
 const STYLE8_SQUASH = {
@@ -157,7 +158,7 @@ const STYLE8_SQUASH = {
   dadaocheng: 1, ntu: 0.977, beitoulibrary: 0.998, nccu: 0.977, beitou: 0.961, nightmarket: 1, cityhall: 0.961,
   xingtian: 0.977, arena: 1, guandu: 0.986, dihua: 0.834, artmuseum: 0.978, grandhotel: 0.979, shilinresidence: 0.98,
   skm: 0.982, raohe: 0.95, lalaport: 0.987, beitouspring: 0.998, ciyou: 1, tpac: 0.982, zhinan: 1, maokongtea: 1,
-  watermuseum: 0.98, dome: 0.978,
+  watermuseum: 0.98, dome: 0.978, zoo: 1, sunyatsen: 1, bishan: 1,
 };
 MAP_STYLES[8] = { ...MAP_STYLES[7], fullTileBuildings: true, buildingAnchors: STYLE8_ANCHORS, buildingSquash: STYLE8_SQUASH }; // 里長、停車場、服務處的圖都有整塊地基，放大到跟地標一樣鋪滿一格
 // 預設風格（1）：原版的地面和顏色＋風格 8 的樹和地標建築。完全原版改成 ?style=0
