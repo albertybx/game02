@@ -28,6 +28,9 @@
 `.claude/skills/` 是建立 repo 當下從範本複製過來的，不會自動更新。使用者想更新時，從上面的上游 repo
 取最新版，覆蓋 `.claude/skills/`，並保留 `.claude/skills-license/` 裡的授權檔，以及我們自己寫的
 `.claude/skills/taipei-art-pipeline/`（上游沒有，覆蓋時不要刪掉）。
+另外 `.claude/skills/nano-banana-parallax/` 來自 Google 的 [google-gemini/demolab](https://github.com/google-gemini/demolab)（Apache-2.0，授權檔在 `.claude/skills-license/nano-banana-parallax-LICENSE`），覆蓋時也要保留。
+它用 Nano Banana 3 直接生透明背景的圖（`scripts/layer_pipeline.mjs generate`，要先在 scripts 裡 `npm ci`）。
+**目前不能用**：雲端環境的 Gemini 金鑰是免費版（Nano Banana 3 免費額度 0），而且只開放 OpenAI 相容的連線；要使用者給一把有開付費、沒限制用途的金鑰才行（2026-12-10 測試）。
 
 ## 發佈新版（這個遊戲專案）
 
