@@ -806,9 +806,8 @@ class GameScene extends Phaser.Scene {
     if (this.groundImage) return; // 風格 5：樹畫在整張地面圖裡
     const { land, inside, taken, key } = this.board;
     const rnd = new Phaser.Math.RandomDataGenerator(['trees']);
-    const decor = this.drawDecorations(); // 手工擺的裝飾佔掉的格子，不種樹
     for (const k of land) {
-      if (taken.has(k) || decor.has(k)) continue;
+      if (taken.has(k)) continue;
       const [col, row] = k.split(',').map(Number);
       // 斜 45 度的畫面裡，樹會擋住「在它後面（左上方）」的東西。
       // 後面緊鄰的是路、建築或公園的話就不種樹，免得擋住
@@ -827,23 +826,6 @@ class GameScene extends Phaser.Scene {
         this.drawTree(tx, ty, rnd);
       }
     }
-  }
-
-  // 地圖裝飾（MAP_DECORATIONS）：在指定的空地格擺一張圖，底座左右角對齊地磚左右角。只在新台北地圖、而且圖有載入時才擺
-  drawDecorations() {
-    const used = new Set();
-    if (!this.newMap || typeof MAP_DECORATIONS === 'undefined') return used;
-    const { land, taken, key } = this.board;
-    for (const d of MAP_DECORATIONS) {
-      const k = key(d.col, d.row);
-      if (!land.has(k) || taken.has(k) || !this.textures.exists(`bld_${d.key}`)) continue;
-      const { x, y } = this.iso(d.col, d.row);
-      const img = this.add.image(x, y, `bld_${d.key}`).setOrigin(0.5, d.anchor).setDepth(y + 20);
-      const s = ISO_W / img.frame.realWidth;
-      img.setScale(s, s * (d.squash || 1));
-      used.add(k);
-    }
-    return used;
   }
 
   drawTree(x, y, rnd) {

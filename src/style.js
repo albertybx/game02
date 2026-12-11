@@ -165,11 +165,6 @@ MAP_STYLES[8] = { ...MAP_STYLES[7], fullTileBuildings: true, buildingAnchors: ST
 MAP_STYLES[0] = MAP_STYLES[1];
 MAP_STYLES[1] = { ...MAP_STYLES[1], trees: MAP_STYLES[8].trees, treeScale: MAP_STYLES[8].treeScale, treeJitter: MAP_STYLES[8].treeJitter,
   fullTileBuildings: true, buildingAnchors: STYLE8_ANCHORS, buildingSquash: STYLE8_SQUASH };
-// 地圖裝飾（新台北地圖）：照大富翁 3 的做法，在空地上「手工指定位置」擺在地小物，不是隨機撒（2026-12-11 起試做）
-// key＝BUILDING_IMAGES 裡的圖，col/row＝格子座標，anchor＝底座左右角在圖片高度的位置，squash＝壓成 2:1 的比例
-const MAP_DECORATIONS = [
-  { key: 'stall_wanhua', col: 23, row: 25, anchor: 0.666, squash: 1 }, // 萬華：香腸、烤魷魚攤（使用者用 Nano Banana 畫）
-];
 const MAP_STYLE = MAP_STYLES[STYLE];
 // 新台北地圖的山（Codex 畫的「層次版」山，一座一張；程式放到台北市裡離路遠的空草地）
 // [圖, 山腳左右兩角在圖片高度的哪裡（0＝最上、1＝最下）]

@@ -584,7 +584,6 @@ const BUILDING_IMAGES = {
   tpac: 'assets/style8/buildings/tpac.png', // 台北表演藝術中心（使用者用 Nano Banana 畫，2026-12-10）
   zhinan: 'assets/style8/buildings/zhinan.png', // 指南宮（使用者用 Nano Banana 畫，2026-12-10）
   maokongtea: 'assets/style8/buildings/maokongtea.png', // 貓空茶坊（使用者用 Nano Banana 畫，2026-12-10）
-  stall_wanhua: 'assets/style8/decor/stall_wanhua.png', // 地圖裝飾：萬華夜市攤（MAP_DECORATIONS）
   chief: 'assets/buildings/chief.png',     // 里長辦公處（12 區共用）
   talent: 'assets/buildings/talent.png',   // 戰將招募站（造勢小舞台）
   quiz: 'assets/buildings/quiz.png',       // 英文挑戰格（小黑板和書）
