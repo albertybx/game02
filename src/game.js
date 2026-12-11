@@ -656,6 +656,8 @@ class GameScene extends Phaser.Scene {
         this.roadMarkers[i] = this.add.graphics().setDepth(-799);
         return;
       }
+      // 地面測試頁：先把機會、命運的圖示藏起來，比較好看地面（格子本身和規則不變）
+      if (window.GROUND_TEST && (t.type === 'chance' || t.type === 'fate')) return;
       // 其他格子：在路上放圖示
       let ic;
       if (this.textures.exists(`bld_${t.icon}`) && special) {
