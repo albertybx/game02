@@ -40,6 +40,23 @@ FEATURES_4 = {
                                    put(cv, img('assets/style8/buildings/taipei101.png'), x + TW * 0.5, y, TW, anch['taipei101'], squash['taipei101'])),
 }
 
+# 新圖模式（使用者 2026-12-11：除了 101、市政府，其他都用 Codex 新畫的）：NEW_ART=去背後的資料夾（含 anchors.json）
+NEW = os.environ.get('NEW_ART')
+if NEW:
+    import json as _j
+    NA = _j.load(open(os.path.join(NEW, 'anchors.json')))
+    nimg = lambda n: Image.open(os.path.join(NEW, n + '.png')).convert('RGBA')
+    OLD = {'taipei101': 'assets/style8/buildings/taipei101.png', 'cityhall': 'assets/style8/buildings/cityhall.png'}
+    LANDMARKS = [k for k in NA if k.startswith('b_')] + list(OLD)
+    def draw_lm(cv, b, x, y):
+        if b in OLD: put(cv, img(OLD[b]), x, y, TW, anch[b], squash.get(b, 1))
+        else: put(cv, nimg(b), x, y, TW, NA[b])
+    NAMES = {'f_xiangshan': '象山步道', 'f_44village': '四四南村', 'f_skybridge': '信義商圈空橋', 'f_park': '城市公園'}
+    FEATURES_1 = {NAMES[k]: (lambda k: lambda cv, x, y: put(cv, nimg(k), x, y, TW, NA[k]))(k) for k in NAMES}
+    FEATURES_4 = {'象山（整塊）': lambda cv, x, y: put(cv, nimg('f_xiangshan_big'), x, y, TW * 2, NA['f_xiangshan_big'])}
+else:
+    def draw_lm(cv, b, x, y): put(cv, img(f'assets/style8/buildings/{b}.png'), x, y, TW, anch[b], squash.get(b, 1))
+
 def block(rnd):
     N = 6
     W = N * TW + TW; H = N * TH + 520 * S // 2
@@ -66,7 +83,7 @@ def block(rnd):
     for (c, r) in order:
         x, y = iso(c, r, ox, oy)
         if (c, r) in lm:
-            b = lm[(c, r)]; put(cv, img(f'assets/style8/buildings/{b}.png'), x, y, TW, anch[b], squash.get(b, 1))
+            draw_lm(cv, lm[(c, r)], x, y)
         elif (c, r) in feats:
             FEATURES_1[feats[(c, r)]](cv, x, y)
         elif big and (c, r) == (3, 3):
