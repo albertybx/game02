@@ -57,7 +57,7 @@ if NEW:
 else:
     def draw_lm(cv, b, x, y): put(cv, img(f'assets/style8/buildings/{b}.png'), x, y, TW, anch[b], squash.get(b, 1))
 
-def block(rnd):
+def block(rnd, keep=None, big_force=None):
     N = 6
     W = N * TW + TW; H = N * TH + 520 * S // 2
     cv = Image.new('RGBA', (W, H), (74, 127, 181, 255))
@@ -65,7 +65,7 @@ def block(rnd):
     picks = rnd.sample(LANDMARKS, 12)
     ring = [(c, r) for c in range(1, 5) for r in range(1, 5) if c in (1, 4) or r in (1, 4)]
     center = [(2, 2), (3, 2), (2, 3), (3, 3)]
-    big = rnd.random() < 0.35
+    big = rnd.random() < 0.35 if big_force is None else big_force
     feats = {}
     if big: big_name = rnd.choice(list(FEATURES_4))
     else:
@@ -75,14 +75,17 @@ def block(rnd):
         for r in range(N):
             x, y = iso(c, r, ox, oy)
             road = c in (0, N - 1) or r in (0, N - 1)
-            g = ROAD if road else (PLAZA if (c, r) in ring else GRASS)
+            g = ROAD if road else GRASS
             cv.alpha_composite(g, (x - TW // 2, y - TH // 2))
     # 東西（從後面往前畫）
     lm = dict(zip(ring, picks))
+    if keep is not None: lm = {p: b for p, b in lm.items() if p in keep}   # 只放幾棟，其他留空地（草地＋小樹）
     order = sorted([(c, r) for c in range(N) for r in range(N)], key=lambda p: (p[0] + p[1], p[0]))
     for (c, r) in order:
         x, y = iso(c, r, ox, oy)
-        if (c, r) in lm:
+        if (c, r) in ring and (c, r) not in lm and keep is not None:
+            if rnd.random() < 0.6: put(cv, img('assets/style7/trees/' + rnd.choice(['tree_round', 'tree_bush', 'tree_flower']) + '.png'), x + rnd.randint(-20, 20) * S, y, 34 * S, 0.92)
+        elif (c, r) in lm:
             draw_lm(cv, lm[(c, r)], x, y)
         elif (c, r) in feats:
             FEATURES_1[feats[(c, r)]](cv, x, y)
@@ -99,12 +102,18 @@ def main():
     out = sys.argv[1]; n = int(sys.argv[2]) if len(sys.argv) > 2 else 3; seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     rnd = random.Random(seed)
     font = ImageFont.truetype(sys.argv[4] if len(sys.argv) > 4 else '/tmp/cubic.ttf', 30 * S)
-    imgs = [block(rnd) for _ in range(n)]
+    mode = os.environ.get('DENSITY')
+    ring = [(c, r) for c in range(1, 5) for r in range(1, 5) if c in (1, 4) or r in (1, 4)]
+    PAT = {'6': [(1, 1), (3, 1), (4, 2), (4, 4), (2, 4), (1, 3)],          # 隔一格放一棟
+           '4': [(2, 1), (4, 2), (3, 4), (1, 3)],                          # 每邊中間一棟
+           '4c': [(1, 1), (4, 1), (4, 4), (1, 4)]}                          # 四個角各一棟
+    if mode: imgs = [block(rnd, PAT[m], True) for m in mode.split(',')]
+    else: imgs = [block(rnd) for _ in range(n)]
     W = sum(i.width for i, _ in imgs); H = max(i.height for i, _ in imgs) + 60 * S
     sheet = Image.new('RGBA', (W, H), (40, 50, 70, 255)); d = ImageDraw.Draw(sheet); x = 0
     for k, (im, names) in enumerate(imgs):
         sheet.alpha_composite(im, (x, 0))
-        d.text((x + im.width // 2, im.height + 30 * S), f'信義區 {k + 1}：中間＝{names}', font=font, fill=(255, 255, 255), anchor='mm')
+        d.text((x + im.width // 2, im.height + 30 * S), (f'{len(PAT[mode.split(",")[k]])} 棟地標＋中間{names}' if mode else f'信義區 {k + 1}：中間＝{names}'), font=font, fill=(255, 255, 255), anchor='mm')
         x += im.width
     sheet = sheet.convert('RGB')
     sheet.thumbnail((3600, 3600))
