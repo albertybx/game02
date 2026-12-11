@@ -30,13 +30,11 @@ print('橢圓', len(stop), '路口', len(junc), '共', len(stop) + len(junc), co
 def seg(a, b):
     (c0, r0), (c1, r1) = a, b; n = max(abs(c1-c0), abs(r1-r0))
     return [(c0 + (c1-c0)*k//n, r0 + (r1-r0)*k//n) for k in range(n + 1)]
-RIVER_PTS = [(-5, 10), (2, 10), (2, 8), (7, 8), (7, 2), (11, 2), (11, -4)] if K == 3 else []
+# 河寬半格：畫在路和方塊中間的線上（座標有 .5），不佔格子；過路的地方是橋
+RIVER_PTS = [(-5, 9.75), (2.25, 9.75), (2.25, 8.25), (6.75, 8.25), (6.75, 2.25), (11.25, 2.25), (11.25, -4)] if K == 3 else []
 river = []
-for a, b in zip(RIVER_PTS, RIVER_PTS[1:]):
-    for p in seg(a, b):
-        if p not in river: river.append(p)
-bridge = [p for p in river if p in road]
-print('基隆河', len(river), '格，橋', bridge, '橋上有格子', [p for p in bridge if p in stop or p in junc])
+bridge = [(2, 9), (3, 8), (6, 8), (7, 3), (11, 0)] if K == 3 else []
+print('基隆河 半格寬，橋', bridge, '橋上有格子', [p for p in bridge if p in stop or p in junc])
 
 if len(sys.argv) > 1:
     from PIL import Image, ImageDraw, ImageFont
@@ -53,8 +51,9 @@ if len(sys.argv) > 1:
         x, y = xy(c, r); d.polygon([(x,y-H2),(x+W2,y),(x,y+H2),(x-W2,y)], fill=fill, outline=line, width=w)
     for c, r in sorted(outside, key=lambda t: t[0]+t[1]): dia(c, r, (120,160,110))
     for (c, r), v in sorted(land.items(), key=lambda t: t[0][0]+t[0][1]): dia(c, r, mix(PAL[v], 0.35))
-    for p in river:
-        if p not in road: dia(*p, (90,190,240))
+    rp = [xy(c, r) for c, r in RIVER_PTS]
+    if rp:
+        d.line(rp, fill=(90,190,240), width=int(H2 * 0.95), joint='curve')
     for p in road: dia(*p, (205,205,205) if p not in bridge else (170,120,80))           # 路（不是格子，只是走過去）
     for p in road:
         for q in nbr(p): d.line([xy(*p), xy(*q)], fill=(150,150,150), width=4)
