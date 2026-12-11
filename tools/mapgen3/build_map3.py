@@ -54,7 +54,7 @@ if __name__ == '__main__':
 PROPS = {'中正區': 7, '萬華區': 5, '大同區': 5, '中山區': 5, '士林區': 7, '北投區': 6, '內湖區': 5,
          '松山區': 5, '南港區': 6, '信義區': 6, '大安區': 5, '文山區': 7}   # 跟新台北地圖一樣多的地標格
 LETTERS = {}
-for k, (name, pts) in enumerate(sorted(SHORTS)):
+for k, (name, pts) in enumerate(SHORTS):
     path = poly(pts); LETTERS[idx[path[0]]] = 'ABCDEFGH'[2 * k]; LETTERS[idx[path[-1]]] = 'ABCDEFGH'[2 * k + 1]
 adj = collections.defaultdict(set)
 for i in range(N):
