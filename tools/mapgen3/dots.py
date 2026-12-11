@@ -26,6 +26,18 @@ for cx, cy, col, c, r in sorted(dots, key=lambda t: (t[3], t[4])):
 junc = {p for p in road if deg[p] >= 3}
 print('橢圓', len(stop), '路口', len(junc), '共', len(stop) + len(junc), collections.Counter(stop.values()))
 
+# 基隆河（使用者 2026-12-11 畫的線，K=3）：西邊從新北流進來，沿北投下緣→士林、大同之間→士林、中山之間→內湖、中山松山之間→內湖、南港之間往北流出去
+def seg(a, b):
+    (c0, r0), (c1, r1) = a, b; n = max(abs(c1-c0), abs(r1-r0))
+    return [(c0 + (c1-c0)*k//n, r0 + (r1-r0)*k//n) for k in range(n + 1)]
+RIVER_PTS = [(-5, 10), (2, 10), (2, 8), (7, 8), (7, 2), (11, 2), (11, -4)] if K == 3 else []
+river = []
+for a, b in zip(RIVER_PTS, RIVER_PTS[1:]):
+    for p in seg(a, b):
+        if p not in river: river.append(p)
+bridge = [p for p in river if p in road]
+print('基隆河', len(river), '格，橋', bridge, '橋上有格子', [p for p in bridge if p in stop or p in junc])
+
 if len(sys.argv) > 1:
     from PIL import Image, ImageDraw, ImageFont
     font = sys.argv[2]
@@ -41,13 +53,16 @@ if len(sys.argv) > 1:
         x, y = xy(c, r); d.polygon([(x,y-H2),(x+W2,y),(x,y+H2),(x-W2,y)], fill=fill, outline=line, width=w)
     for c, r in sorted(outside, key=lambda t: t[0]+t[1]): dia(c, r, (120,160,110))
     for (c, r), v in sorted(land.items(), key=lambda t: t[0][0]+t[0][1]): dia(c, r, mix(PAL[v], 0.35))
-    for p in road: dia(*p, (205,205,205))           # 路（不是格子，只是走過去）
+    for p in river:
+        if p not in road: dia(*p, (90,190,240))
+    for p in road: dia(*p, (205,205,205) if p not in bridge else (170,120,80))           # 路（不是格子，只是走過去）
     for p in road:
         for q in nbr(p): d.line([xy(*p), xy(*q)], fill=(150,150,150), width=4)
     n = 0
     for p in sorted(road, key=lambda t: t[0]+t[1]):
         if p in stop:
             dia(*p, PAL[stop[p]], (30,30,30), 2)
+            if p in bridge: x, y = xy(*p); d.text((x, y), '橋', font=f, fill=(90,50,20), anchor='mm')
         elif p in junc:
             dia(*p, (255,255,255), (30,30,30), 3); d.text(xy(*p), '路口', font=f, fill=(0,0,0), anchor='mm')
     for dname, rs in DIST.items():
