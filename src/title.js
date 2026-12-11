@@ -17,6 +17,7 @@ class TitleScene extends Phaser.Scene {
       const m = new URLSearchParams(window.location.search).get('map');
       if (m === 'new' || m === 'taipei2') this.opts.map = 'taipei2';
       if (m === 'classic') this.opts.map = 'classic';
+      if (m === 'box' || m === 'taipei3') this.opts.map = 'taipei3';
     } catch (e) { /* 沒有就算了 */ }
     this.rows = [];
   }

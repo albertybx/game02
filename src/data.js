@@ -330,8 +330,11 @@ const NEW_MAP_INFO = (() => {
 const MAP_OPTIONS = [
   { key: 'taipei2', name: '新台北（岔路）', note: `外圈 ${NEW_MAP_INFO.outer} 格＋${NEW_MAP_INFO.shorts} 條捷徑・沒有起點，每 3 回合發小額捐款` },
   { key: 'classic', name: '經典台北', note: '一圈 78 格・經過起點領 $400' },
+  { key: 'taipei3', name: '方塊台北（測試）', note: `每區一個方塊、四邊都是路・${MAP3.tiles.length} 格、${Object.keys(MAP3.junctions).length} 個路口，順著方向直走` },
 ];
 let CURRENT_MAP = 'taipei2';
+// 新台北／方塊台北共用同一套程式：ACTIVE_MAP 指到現在用的那一張的資料（src/newmap.js 或 src/map3.js）
+let ACTIVE_MAP = NEW_MAP;
 const ROUTE = { next: [], prev: [], spawn: [] };
 // 一般路格的名字：照「是不是橋、在哪一區」取名（地圖重排、格子編號變了也不用改）
 const roadName = (m) => {
@@ -353,7 +356,7 @@ function buildNewMapTiles(quiz) {
   // 價錢沿用經典地圖各區的價錢
   const price = {};
   BASE_TILES.forEach((t) => { if (t.district) price[t.district + t.type] = t.price; });
-  return NEW_MAP.tiles.map((m, i) => {
+  return ACTIVE_MAP.tiles.map((m, i) => {
     let t;
     if (m.type === 'property') t = { type: 'property', name: `${m.district.replace('區', '')}空地`, price: price[`${m.district}property`], district: m.district };
     else if (m.type === 'chief') t = { type: 'chief', name: `${m.district}里長`, icon: 'chief', price: price[`${m.district}chief`], district: m.district };
@@ -369,13 +372,14 @@ function buildNewMapTiles(quiz) {
 }
 
 function applyTileOptions({ quiz, map = 'classic' }) {
-  CURRENT_MAP = map === 'taipei2' ? 'taipei2' : 'classic';
+  CURRENT_MAP = ['taipei2', 'taipei3'].includes(map) ? map : 'classic';
+  ACTIVE_MAP = CURRENT_MAP === 'taipei3' ? MAP3 : NEW_MAP;
   TILES.length = 0;
-  if (CURRENT_MAP === 'taipei2') {
+  if (CURRENT_MAP !== 'classic') {
     buildNewMapTiles(quiz).forEach((t) => TILES.push(t));
-    ROUTE.next = NEW_MAP.tiles.map((m) => m.next.slice());
-    ROUTE.prev = NEW_MAP.tiles.map((m) => m.prev.slice());
-    ROUTE.spawn = NEW_MAP.spawn.slice();
+    ROUTE.next = ACTIVE_MAP.tiles.map((m) => m.next.slice());
+    ROUTE.prev = ACTIVE_MAP.tiles.map((m) => m.prev.slice());
+    ROUTE.spawn = ACTIVE_MAP.spawn.slice();
   } else {
     BASE_TILES.forEach((t, i) => TILES.push(quiz && QUIZ_TILE_SLOTS.includes(i) ? { ...QUIZ_TILE } : { ...t }));
     const L = TILES.length;
