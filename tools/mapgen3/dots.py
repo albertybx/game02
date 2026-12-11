@@ -24,11 +24,16 @@ for cx, cy, col, c, r in sorted(dots, key=lambda t: (t[3], t[4])):
     if abs(p[0] - c) + abs(p[1] - r) > 2.5: print('離太遠', d, (c, r), p)
     stop[p] = d
 junc = {p for p in road if deg[p] >= 3}
-print('橢圓', len(stop), '路口', len(junc), '共', len(stop) + len(junc), collections.Counter(stop.values()))
+print('格子', len(stop), '路口', len(junc), '共', len(stop) + len(junc), collections.Counter(stop.values()))
 
+# 大同只有 4 個橢圓：使用者說灰色那 2 格（大同左邊）也改成大同的地標格
+if K == 3:
+    for p in [(3, 10), (3, 11)]: stop[p] = '大同區'
 # 使用者 2026-12-11 用藍筆把四個角的新北陸地塗成海（docs/images/第三張地圖-使用者畫的海.jpg → sea_cells.json）
 if K == 3:
     outside -= {tuple(p) for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sea_cells.json')))}
+    # 再用綠筆把萬華、中正、文山下面補回陸地（docs/images/第三張地圖-使用者畫的陸地.jpg → land_add.json）
+    outside |= {tuple(p) for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'land_add.json')))}
 # 基隆河（使用者 2026-12-11 畫的線，K=3）：西邊從新北流進來，沿北投下緣→士林、大同之間→士林、中山之間→內湖、中山松山之間→內湖、南港之間往北流出去
 def seg(a, b):
     (c0, r0), (c1, r1) = a, b; n = max(abs(c1-c0), abs(r1-r0))
@@ -37,6 +42,7 @@ def seg(a, b):
 RIVER_PTS = [(-5, 9.75), (2.25, 9.75), (2.25, 8.25), (6.75, 8.25), (6.75, 2.25), (11.25, 2.25), (11.25, -4)] if K == 3 else []
 river = []
 bridge = [(2, 9), (3, 8), (6, 8), (7, 3), (11, 0)] if K == 3 else []
+print('最後：格子', len(stop), '共', len(stop) + len(junc), collections.Counter(stop.values()))
 print('基隆河 半格寬，橋', bridge, '橋上有格子', [p for p in bridge if p in stop or p in junc])
 
 if len(sys.argv) > 1:
