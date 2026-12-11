@@ -10,13 +10,15 @@ PAL = {'萬華區': (85,148,64), '信義區': (115,158,209), '文山區': (119,1
        '中山區': (244,221,81), '松山區': (252,233,151)}
 dots = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'user_dots.json')))
 stop = {}
-for cx, cy, col, c, r in dots:
+junc = {p for p in road if deg[p] >= 3}
+for cx, cy, col, c, r in sorted(dots, key=lambda t: (t[3], t[4])):
     d = min(PAL, key=lambda k: sum((a - b) ** 2 for a, b in zip(PAL[k], col)))
-    c, r = c + 0.85, r + 0.85
-    if abs(c - round(c / K) * K) < abs(r - round(r / K) * K): p = (round(c / K) * K, round(r))
-    else: p = (round(c), round(r / K) * K)
-    assert p in road, (d, p)
-    assert p not in stop, (d, p, stop.get(p))
+    c, r = (c + 0.85) * K / 4, (r + 0.85) * K / 4
+    onc = abs(c - round(c / K) * K) < abs(r - round(r / K) * K)
+    # 同一條路線上、離橢圓最近的空格（不能是路口、不能重疊）
+    line = [p for p in road if (p[0] == round(c / K) * K if onc else p[1] == round(r / K) * K) and p not in junc and p not in stop and d in [k for k, cs in region.items() if p in cs]]
+    p = min(line, key=lambda p: abs(p[0] - c) + abs(p[1] - r))
+    if abs(p[0] - c) + abs(p[1] - r) > 2.5: print('離太遠', d, (c, r), p)
     stop[p] = d
 junc = {p for p in road if deg[p] >= 3}
 print('橢圓', len(stop), '路口', len(junc), '共', len(stop) + len(junc), collections.Counter(stop.values()))
