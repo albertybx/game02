@@ -11,12 +11,15 @@ PAL = {'萬華區': (85,148,64), '信義區': (115,158,209), '文山區': (119,1
 dots = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'user_dots.json')))
 stop = {}
 junc = {p for p in road if deg[p] >= 3}
+# 轉角（路在這裡轉彎）一律灰色、不放格子（使用者 2026-12-11）
+corner = {p for p in road if deg[p] == 2 and len({q[0] for q in nbr(p)}) == 2 and len({q[1] for q in nbr(p)}) == 2}
+print('可放格子', len(road) - len(junc) - len(corner), '轉角', len(corner))
 for cx, cy, col, c, r in sorted(dots, key=lambda t: (t[3], t[4])):
     d = min(PAL, key=lambda k: sum((a - b) ** 2 for a, b in zip(PAL[k], col)))
     c, r = (c + 0.85) * K / 4, (r + 0.85) * K / 4
     onc = abs(c - round(c / K) * K) < abs(r - round(r / K) * K)
     # 同一條路線上、離橢圓最近的空格（不能是路口、不能重疊）
-    line = [p for p in road if (p[0] == round(c / K) * K if onc else p[1] == round(r / K) * K) and p not in junc and p not in stop and d in [k for k, cs in region.items() if p in cs]]
+    line = [p for p in road if (p[0] == round(c / K) * K if onc else p[1] == round(r / K) * K) and p not in junc and p not in corner and p not in stop and d in [k for k, cs in region.items() if p in cs]]
     p = min(line, key=lambda p: abs(p[0] - c) + abs(p[1] - r))
     if abs(p[0] - c) + abs(p[1] - r) > 2.5: print('離太遠', d, (c, r), p)
     stop[p] = d
