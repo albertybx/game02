@@ -26,6 +26,9 @@ for cx, cy, col, c, r in sorted(dots, key=lambda t: (t[3], t[4])):
 junc = {p for p in road if deg[p] >= 3}
 print('橢圓', len(stop), '路口', len(junc), '共', len(stop) + len(junc), collections.Counter(stop.values()))
 
+# 使用者 2026-12-11 用藍筆把四個角的新北陸地塗成海（docs/images/第三張地圖-使用者畫的海.jpg → sea_cells.json）
+if K == 3:
+    outside -= {tuple(p) for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sea_cells.json')))}
 # 基隆河（使用者 2026-12-11 畫的線，K=3）：西邊從新北流進來，沿北投下緣→士林、大同之間→士林、中山之間→內湖、中山松山之間→內湖、南港之間往北流出去
 def seg(a, b):
     (c0, r0), (c1, r1) = a, b; n = max(abs(c1-c0), abs(r1-r0))
