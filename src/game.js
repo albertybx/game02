@@ -435,6 +435,28 @@ class GameScene extends Phaser.Scene {
     return this.coastLoops;
   }
 
+  // 測試頁（ground-test.html，window.GROUND_TEST）：哪些台北市的格子算「市區」，改鋪水泥地。
+  // 綠地只留在：靠河、靠海的第一格（河濱），陽明山，以及內湖、南港、信義、文山、北投、士林靠新北邊界 3 格內的山邊
+  urbanCells(taipei) {
+    const urban = new Set();
+    if (!window.GROUND_TEST) return urban;
+    const { key, district, world, path } = this.board;
+    const pathTop = {};
+    path.forEach((p) => { const d = district.get(key(p.col, p.row)); pathTop[d] = Math.min(pathTop[d] ?? 1e9, p.col + p.row); });
+    const near = (c, r, n, test) => { for (let dc = -n; dc <= n; dc++) for (let dr = -n; dr <= n; dr++) if (Math.abs(dc) + Math.abs(dr) <= n && test(key(c + dc, r + dr))) return true; return false; };
+    const hilly = new Set(['內湖區', '南港區', '信義區', '文山區', '北投區', '士林區']);
+    for (const k of taipei) {
+      const [c, r] = k.split(',').map(Number);
+      const d = district.get(k);
+      if (near(c, r, 1, (nk) => !world.has(nk))) continue; // 河濱、海邊
+      if ((d === '北投區' || d === '士林區') && c + r <= Math.min(pathTop['北投區'], pathTop['士林區']) - 2) continue; // 陽明山
+      if (hilly.has(d) && near(c, r, 3, (nk) => world.has(nk) && !taipei.has(nk))) continue; // 靠新北的山邊
+      urban.add(k);
+    }
+    this.urban = urban;
+    return urban;
+  }
+
   drawRoundGround() {
     let { land, key, district } = this.board;
     const loops = this.roundCoast();
@@ -471,6 +493,9 @@ class GameScene extends Phaser.Scene {
     }
     const grass = this.textures.exists('bld_grass_tile') ? this.textures.get('bld_grass_tile').getSourceImage() : null;
     const gs = STYLE > 1 ? 1.04 : 1;
+    const urban = this.urbanCells(taipei); // 測試頁（ground-test.html）：市區的格子改成水泥、柏油色
+    const urbanRnd = new Phaser.Math.RandomDataGenerator(['urban']);
+    const URBAN = ['#b9b1a3', '#c3bba9', '#aea89d', '#bfb3a0', '#b4ada4'];
     const tints = MAP_STYLE.tints || DISTRICT_TINTS;
     const diamond = (ctx, x, y, w, h) => { ctx.beginPath(); ctx.moveTo(x, y - h / 2); ctx.lineTo(x + w / 2, y); ctx.lineTo(x, y + h / 2); ctx.lineTo(x - w / 2, y); ctx.closePath(); };
     const CH = 2048;
@@ -490,7 +515,20 @@ class GameScene extends Phaser.Scene {
         for (const [k] of [...cells].sort((a, b) => { const [ac, ar] = a[0].split(',').map(Number), [bc, br] = b[0].split(',').map(Number); return ac + ar - bc - br; })) {
           const [c, r] = k.split(',').map(Number);
           const { x, y } = this.iso(c, r);
-          if (grass) ctx.drawImage(grass, x + ox - (ISO_W * gs) / 2, y + oy - (ISO_H * gs) / 2, ISO_W * gs, ISO_H * gs);
+          if (urban.has(k)) {
+            // 水泥地：幾種相近的灰米色隨機挑，加一點小斑點；每 2 格畫一條淡淡的線，看起來像一個個街廓
+            ctx.fillStyle = URBAN[urbanRnd.between(0, URBAN.length - 1)]; diamond(ctx, x + ox, y + oy, ISO_W + 1, ISO_H + 1); ctx.fill();
+            for (let n = 0; n < 8; n++) {
+              ctx.fillStyle = urbanRnd.frac() < 0.5 ? 'rgba(255,255,255,0.18)' : 'rgba(60,50,40,0.12)';
+              ctx.fillRect(x + ox + urbanRnd.between(-34, 30), y + oy + urbanRnd.between(-11, 9), 4, 4);
+            }
+            if (c % 2 === 0 || r % 2 === 0) {
+              ctx.strokeStyle = 'rgba(245,240,228,0.55)'; ctx.lineWidth = 2; ctx.beginPath();
+              if (c % 2 === 0) { ctx.moveTo(x + ox - ISO_W / 2, y + oy); ctx.lineTo(x + ox, y + oy - ISO_H / 2); }
+              if (r % 2 === 0) { ctx.moveTo(x + ox, y + oy - ISO_H / 2); ctx.lineTo(x + ox + ISO_W / 2, y + oy); }
+              ctx.stroke();
+            }
+          } else if (grass) ctx.drawImage(grass, x + ox - (ISO_W * gs) / 2, y + oy - (ISO_H * gs) / 2, ISO_W * gs, ISO_H * gs);
           else { ctx.fillStyle = (c + r) % 2 === 0 ? '#5fb34a' : '#56a843'; diamond(ctx, x + ox, y + oy, ISO_W + 1, ISO_H + 1); ctx.fill(); }
         }
         // 各區顏色：先整層畫好，再半透明疊上去（相鄰格子才不會有深色接縫）
@@ -505,7 +543,7 @@ class GameScene extends Phaser.Scene {
           lc.fillStyle = '#' + col.toString(16).padStart(6, '0');
           diamond(lc, x + ox, y + oy, ISO_W + 2, ISO_H + 2); lc.fill();
         }
-        ctx.globalAlpha = MAP_STYLE.tintAlpha;
+        ctx.globalAlpha = MAP_STYLE.tintAlpha * (urban.size ? 0.55 : 1); // 測試頁：水泥地上的區顏色淡一點
         ctx.drawImage(layer, 0, 0);
         ctx.restore();
         tex.refresh();
@@ -808,6 +846,7 @@ class GameScene extends Phaser.Scene {
     const rnd = new Phaser.Math.RandomDataGenerator(['trees']);
     for (const k of land) {
       if (taken.has(k)) continue;
+      if (this.urban && this.urban.has(k) && rnd.frac() < 0.85) continue; // 測試頁：市區少種樹（只留一點行道樹）
       const [col, row] = k.split(',').map(Number);
       // 斜 45 度的畫面裡，樹會擋住「在它後面（左上方）」的東西。
       // 後面緊鄰的是路、建築或公園的話就不種樹，免得擋住
