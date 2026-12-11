@@ -1,6 +1,7 @@
 """「口字型」草案預覽：每區四個邊都是路。python3 preview_box.py 輸出.png 字型.ttf"""
-import sys, collections
-C = [0, 4, 7, 10, 13, 17, 22]; R = [0, 4, 7, 10, 14, 18]
+import sys, collections, os
+K = int(os.environ.get('K', 4))   # 一個方塊單位幾格（使用者 2026-12-11 構想圖：每區都是整數個單位）
+C = [i * K for i in range(7)]; R = [i * K for i in range(6)]
 # 照草圖：北投、士林長條；內湖、南港上排；中山；松山（上）大安（下）；信義（只到松山的下緣）；
 # 下排大同、中正、文山（文山是 L 形，從大安下面一路包到信義下面）；萬華在大同正下方。
 DIST = {'北投區': [(C[0], C[1], R[0], R[3])], '士林區': [(C[1], C[2], R[0], R[3])], '內湖區': [(C[2], C[4], R[0], R[1])],
@@ -65,9 +66,10 @@ for p in junc: label[p] = ('T 路口' if deg[p] == 3 else '十字路口')
 from PIL import Image, ImageDraw, ImageFont
 font = sys.argv[2]
 f = ImageFont.truetype(font, 16); fb = ImageFont.truetype(font, 40); fm = ImageFont.truetype(font, 26)
-COL = {'中正區': (141,198,63), '萬華區': (90,140,60), '大同區': (247,148,29), '中山區': (247,204,29), '士林區': (245,190,145),
-       '北投區': (237,148,113), '內湖區': (197,240,90), '松山區': (240,230,90), '南港區': (150,135,210), '信義區': (125,167,216),
+COL = {'中正區': (141,198,63), '萬華區': (90,140,60), '大同區': (247,148,29), '中山區': (247,204,29), '士林區': (245,190,100),
+       '北投區': (237,148,113), '內湖區': (170,210,240), '松山區': (240,230,90), '南港區': (150,135,210), '信義區': (125,167,216),
        '文山區': (95,175,150), '大安區': (172,211,115)}
+mix = lambda col, a: tuple(int(v * a + 255 * (1 - a)) for v in col)
 W2, H2 = 60, 30
 allp = list(land) + list(outside)
 xs = [(c-r)*W2 for c, r in allp]; ys = [(c+r)*H2 for c, r in allp]
@@ -77,19 +79,26 @@ xy = lambda c, r: ((c-r)*W2+ox, (c+r)*H2+oy)
 def dia(c, r, fill, line=None, w=1):
     x, y = xy(c, r); d.polygon([(x,y-H2),(x+W2,y),(x,y+H2),(x-W2,y)], fill=fill, outline=line, width=w)
 for c, r in sorted(outside, key=lambda t: t[0]+t[1]): dia(c, r, (120,160,110))
-for (c, r), v in sorted(land.items(), key=lambda t: t[0][0]+t[0][1]): dia(c, r, COL[v])
+for (c, r), v in sorted(land.items(), key=lambda t: t[0][0]+t[0][1]): dia(c, r, mix(COL[v], 0.3))
 for p in road:
     for q in nbr(p): d.line([xy(*p), xy(*q)], fill=(60,60,60), width=10)
 EV = {'chance': (200,120,0), 'fate': (120,60,200), 'talent': (0,130,160), 'mrt': (30,70,200), 'jam': (200,30,30), 'tow': (60,60,60),
       'property': (20,20,20), 'chief': (190,30,30)}
-mix = lambda col, a: tuple(int(v * a + 255 * (1 - a)) for v in col)
+spot = {}   # 地標畫在路旁邊、自己那一區裡面的空地
+for p in owner:
+    ins = [q for q in [(p[0]+1,p[1]),(p[0]-1,p[1]),(p[0],p[1]+1),(p[0],p[1]-1)] if q in region[owner[p]] and q not in road and q not in spot.values()]
+    if ins: spot[p] = ins[0]
 for p in road:
     if p in junc:
         dia(*p, (255,255,255), (30,30,30), 3); d.text(xy(*p), label[p], font=f, fill=(0,0,0), anchor='mm'); continue
-    own = p in owner
-    dia(*p, mix(COL[area[p]], 0.9 if own else 0.4), (30,30,30), 1)
+    dia(*p, mix(COL[area[p]], 0.45), (90,90,90), 1)
+    if p not in owner: d.text(xy(*p), label[p], font=f, fill=EV[kind[p]], anchor='mm')
+for p, q in spot.items():
+    x, y = xy(*q); col = COL[owner[p]]
+    d.line([xy(*p), (x, y)], fill=col, width=6)
+    d.ellipse((x-W2*0.8, y-H2*0.8, x+W2*0.8, y+H2*0.8), fill=col, outline=(40,40,40), width=2)
     lab = label[p] if len(label[p]) <= 5 else label[p][:4] + '…'
-    d.text(xy(*p), lab, font=f, fill=EV[kind[p]], anchor='mm', stroke_width=2 if own else 0, stroke_fill=(255,255,255))
+    d.text((x, y), lab, font=f, fill=(0,0,0) if kind[p] == 'property' else (170,0,0), anchor='mm', stroke_width=2, stroke_fill=(255,255,255))
 for dname, rs in DIST.items():
     c0, c1, r0, r1 = rs[0]; cx, cy = xy((c0+c1)/2, (r0+r1)/2)
     d.text((cx, cy-12), dname, font=fb, fill=(20,20,20), anchor='mm', stroke_width=4, stroke_fill=(255,255,255))
