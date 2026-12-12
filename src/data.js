@@ -240,101 +240,74 @@ const LANDMARK_EFFECTS = {
 };
 
 const LANDMARKS = {
-  // 2026-12-12 使用者定案 71 個地標；還沒有圖的會先用「小建築」的圖代替（game.js refreshBuilding）
   中正區: [
-    { key: 'tnm', name: '國立台灣博物館', effect: 'culture' }, // 第 1 格
-    { key: 'botanical', name: '植物園蓮花池', effect: 'tourist' }, // 第 2 格
-    { key: 'huashan', name: '華山文化創意園區', effect: 'culture' }, // 第 106 格
-    { key: 'cks', name: '中正紀念堂', effect: 'culture' }, // 第 111 格
-    { key: 'skm', name: '新光三越', effect: 'market' }, // 第 132 格
-    { key: 'presidential', name: '總統府', effect: 'gov' }, // 第 133 格
-    { key: 'station', name: '台北車站', effect: 'hub' }, // 第 134 格
+    { key: 'station', name: '台北車站', effect: 'hub' },
+    { key: 'presidential', name: '總統府', effect: 'gov' },
+    { key: 'cks', name: '中正紀念堂', effect: 'culture' },
+    { key: 'skm', name: '新光三越', effect: 'market' }, // 2026-12-10 新增（取代一格機會／命運）
+    { key: 'watermuseum', name: '自來水博物館', effect: 'culture' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   萬華區: [
-    { key: 'youthpark', name: '青年公園', effect: 'tourist' }, // 第 3 格
-    { key: 'bopiliao', name: '剝皮寮', effect: 'culture' }, // 第 4 格
-    { key: 'longshan', name: '龍山寺', effect: 'temple' }, // 第 6 格
-    { key: 'wannian', name: '萬年商業大樓', effect: 'market' }, // 第 7 格
-    { key: 'redhouse', name: '西門紅樓', effect: 'market' }, // 第 8 格
+    { key: 'longshan', name: '龍山寺', effect: 'temple' },
+    { key: 'redhouse', name: '西門紅樓', effect: 'market' },
+    { key: 'bopiliao', name: '剝皮寮', effect: 'culture' },
   ],
   大同區: [
-    { key: 'xiahai', name: '霞海城隍廟', effect: 'temple' }, // 第 11 格
-    { key: 'dadaocheng', name: '大稻埕碼頭', effect: 'tourist' }, // 第 12 格
-    { key: 'dihua', name: '迪化街', effect: 'market' }, // 第 15 格
-    { key: 'qsquare', name: '京站時尚廣場', effect: 'market' }, // 第 16 格
-    { key: 'baoan', name: '大龍峒保安宮', effect: 'temple' }, // 第 17 格
+    { key: 'dihua', name: '迪化街', effect: 'market' },
+    { key: 'xiahai', name: '霞海城隍廟', effect: 'temple' },
+    { key: 'dadaocheng', name: '大稻埕碼頭', effect: 'tourist' },
   ],
   中山區: [
-    { key: 'artmuseum', name: '台北市立美術館', effect: 'culture' }, // 第 18 格
-    { key: 'grandhotel', name: '圓山大飯店', effect: 'tourist' }, // 第 19 格
-    { key: 'ferriswheel', name: '美麗華', effect: 'tourist' }, // 第 113 格
-    { key: 'regent', name: '晶華酒店', effect: 'tourist' }, // 第 135 格
-    { key: 'xingtian', name: '行天宮', effect: 'temple' }, // 第 139 格
+    { key: 'grandhotel', name: '圓山大飯店', effect: 'tourist' },
+    { key: 'xingtian', name: '行天宮', effect: 'temple' },
+    { key: 'artmuseum', name: '台北市立美術館', effect: 'culture' },
   ],
   士林區: [
-    { key: 'jiantan', name: '劍潭站', effect: 'hub' }, // 第 24 格
-    { key: 'shilinresidence', name: '士林官邸', effect: 'gov' }, // 第 25 格
-    { key: 'ciyou', name: '士林慈諴宮（夜市）', effect: 'temple' }, // 第 26 格
-    { key: 'sciencemuseum', name: '士林科教館', effect: 'culture' }, // 第 40 格
-    { key: 'childrenpark', name: '兒童新樂園', effect: 'tourist' }, // 第 43 格
-    { key: 'tpac', name: '台北表演藝術中心', effect: 'culture' }, // 第 45 格
-    { key: 'palace', name: '故宮博物院', effect: 'culture' }, // 第 47 格
+    { key: 'palace', name: '故宮博物院', effect: 'culture' },
+    { key: 'nightmarket', name: '士林夜市', effect: 'market' },
+    { key: 'shilinresidence', name: '士林官邸', effect: 'gov' },
+    { key: 'ciyou', name: '士林慈諴宮', effect: 'temple' }, // 2026-12-10 新增（取代一格機會／命運）
+    { key: 'tpac', name: '台北表演藝術中心', effect: 'culture' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   北投區: [
-    { key: 'incinerator', name: '北投焚化爐景觀餐廳', effect: 'tourist' }, // 第 31 格
-    { key: 'guandu', name: '關渡宮', effect: 'temple' }, // 第 34 格
-    { key: 'beitouspring', name: '北投溫泉', effect: 'tourist' }, // 第 35 格
-    { key: 'beitoulibrary', name: '北投圖書館', effect: 'culture' }, // 第 36 格
-    { key: 'vgh', name: '台北榮民總醫院', effect: 'gov' }, // 第 37 格
-    { key: 'nongchan', name: '農禪寺', effect: 'temple' }, // 第 39 格
+    { key: 'beitou', name: '北投溫泉博物館', effect: 'tourist' },
+    { key: 'beitoulibrary', name: '北投圖書館', effect: 'culture' },
+    { key: 'guandu', name: '關渡宮', effect: 'temple' },
+    { key: 'beitouspring', name: '北投溫泉', effect: 'tourist' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   內湖區: [
-    { key: 'tsgh', name: '三軍總醫院', effect: 'gov' }, // 第 48 格
-    { key: 'dahu', name: '大湖公園', effect: 'tourist' }, // 第 50 格
-    { key: 'sciencepark', name: '內湖科學園區', effect: 'hub' }, // 第 52 格
-    { key: 'bishan', name: '碧山巖開漳聖王廟', effect: 'temple' }, // 第 53 格
-    { key: 'hala', name: '哈拉影城', effect: 'market' }, // 第 55 格
+    { key: 'ferriswheel', name: '美麗華摩天輪', effect: 'tourist' },
+    { key: 'sciencepark', name: '內湖科學園區', effect: 'hub' },
+    { key: 'bishan', name: '碧山巖', effect: 'temple' },
   ],
   松山區: [
-    { key: 'mandarin', name: '東方文華酒店', effect: 'tourist' }, // 第 61 格
-    { key: 'airport', name: '松山機場', effect: 'hub' }, // 第 115 格
-    { key: 'arena', name: '台北小巨蛋', effect: 'tourist' }, // 第 119 格
-    { key: 'ciyousongshan', name: '松山慈祐宮', effect: 'temple' }, // 第 121 格
-    { key: 'raohe', name: '饒河夜市', effect: 'market' }, // 第 122 格
-    { key: 'breeze', name: '微風廣場', effect: 'market' }, // 第 125 格
+    { key: 'arena', name: '台北小巨蛋', effect: 'tourist' },
+    { key: 'raohe', name: '饒河夜市', effect: 'market' },
+    { key: 'airport', name: '松山機場', effect: 'hub' },
   ],
   南港區: [
-    { key: 'nangangstation', name: '南港高鐵站共構', effect: 'hub' }, // 第 64 格
-    { key: 'nangangexpo', name: '南港展覽館', effect: 'tourist' }, // 第 66 格
-    { key: 'ctbc', name: '中信金融園區', effect: 'hub' }, // 第 67 格
-    { key: 'sinica', name: '中央研究院', effect: 'culture' }, // 第 70 格
-    { key: 'lalaport', name: '南港LaLaport', effect: 'market' }, // 第 72 格
-    { key: 'popmusic', name: '臺北流行音樂中心', effect: 'culture' }, // 第 76 格
+    { key: 'nangangexpo', name: '南港展覽館', effect: 'tourist' },
+    { key: 'sinica', name: '中央研究院', effect: 'culture' },
+    { key: 'nangangstation', name: '南港車站', effect: 'hub' },
+    { key: 'lalaport', name: '南港LaLaport', effect: 'market' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   信義區: [
-    { key: 'songyan', name: '松山文創園區', effect: 'culture' }, // 第 78 格
-    { key: 'taipei101', name: '台北101', effect: 'tourist' }, // 第 81 格
-    { key: 'sunyatsen', name: '國父紀念館', effect: 'culture' }, // 第 82 格
-    { key: 'dome', name: '台北大巨蛋', effect: 'tourist' }, // 第 86 格
-    { key: 'lemeridien', name: '艾美寒舍酒店', effect: 'tourist' }, // 第 89 格
-    { key: 'cityhall', name: '台北市政府', effect: 'gov' }, // 第 126 格
+    { key: 'taipei101', name: '台北101', effect: 'tourist' },
+    { key: 'sunyatsen', name: '國父紀念館', effect: 'culture' },
+    { key: 'cityhall', name: '台北市政府', effect: 'gov' },
+    { key: 'dome', name: '台北大巨蛋', effect: 'tourist' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   文山區: [
-    { key: 'zoo', name: '台北市立動物園', effect: 'tourist' }, // 第 90 格
-    { key: 'zhinan', name: '指南宮', effect: 'temple' }, // 第 92 格
-    { key: 'examyuan', name: '考試院', effect: 'gov' }, // 第 93 格
-    { key: 'nccu', name: '政治大學', effect: 'culture' }, // 第 95 格
-    { key: 'maokong', name: '貓空纜車', effect: 'hub' }, // 第 96 格
-    { key: 'maokongtea', name: '貓空茶坊', effect: 'tourist' }, // 第 97 格
-    { key: 'giraffe', name: '木柵焚化廠長頸鹿煙囪', effect: 'tourist' }, // 第 98 格
+    { key: 'zoo', name: '台北市立動物園', effect: 'tourist' },
+    { key: 'maokong', name: '貓空纜車', effect: 'hub' },
+    { key: 'nccu', name: '政治大學', effect: 'culture' },
+    { key: 'zhinan', name: '指南宮', effect: 'temple' }, // 2026-12-10 新增（取代一格機會／命運）
+    { key: 'maokongtea', name: '貓空茶坊', effect: 'tourist' }, // 2026-12-10 新增（取代一格機會／命運）
   ],
   大安區: [
-    { key: 'yongkang', name: '永康街', effect: 'market' }, // 第 83 格
-    { key: 'gongguan', name: '公館夜市', effect: 'market' }, // 第 101 格
-    { key: 'mosque', name: '臺北清真寺', effect: 'temple' }, // 第 104 格
-    { key: 'tplibrary', name: '台北市立圖書館總館', effect: 'culture' }, // 第 108 格
-    { key: 'daanpark', name: '大安森林公園', effect: 'tourist' }, // 第 109 格
-    { key: 'ntu', name: '台灣大學圖書館', effect: 'culture' }, // 第 130 格
+    { key: 'daanpark', name: '大安森林公園', effect: 'tourist' },
+    { key: 'ntu', name: '台灣大學', effect: 'culture' },
+    { key: 'shida', name: '師大夜市', effect: 'market' },
   ],
 };
 
