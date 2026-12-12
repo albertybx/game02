@@ -910,7 +910,8 @@ class GameScene extends Phaser.Scene {
     const bld = this.lotBuildings && this.lotBuildings[i];
     if (!bld || TILES[i].type !== 'property') return;
     const st = this.tileState[i];
-    const key = st.level === 0 ? null : st.level === 1 ? 'site' : st.level === 2 ? 'office' : st.landmark;
+    let key = st.level === 0 ? null : st.level === 1 ? 'site' : st.level === 2 ? 'office' : st.landmark;
+    if (st.level === 3 && key && !this.textures.exists(`bld_${key}`)) key = 'office'; // 地標還沒畫圖：先用小建築的圖代替
     if (!key || !this.textures.exists(`bld_${key}`)) { bld.setVisible(false); return; }
     bld.setTexture(`bld_${key}`).setVisible(true);
     bld.setScale((st.level === 3 || MAP_STYLE.fullTileBuildings ? ISO_W - 6 : ISO_W - 22) / bld.width);
