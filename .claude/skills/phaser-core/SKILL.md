@@ -1,204 +1,254 @@
 ---
 name: phaser-core
 description: >
-  Set up and debug a Phaser 4 game: the Game config, the Scene lifecycle
-  (init/preload/create/update), the asset loader, cameras, and cross-scene
-  communication. Use when building or debugging a Phaser game — when the user
-  mentions Phaser, Phaser.Game, Phaser.Scene, preload/create/update, this.load,
-  this.add, or scene transitions. For Arcade Physics movement/collisions use
-  phaser-arcade-physics.
+  Sets up and debugs Phaser 4 games (and pinned Phaser 3.90): Game config, Scene lifecycle, the
+  loader, scene transitions and Phaser 3 to 4 migration. Use when code imports phaser, or on a
+  black screen, assets undefined in create, or a HUD scene behind the game. Not for colliders
+  (`phaser-arcade-physics`), HUD layout (`game-ui-ux`) or PixiJS (`pixijs-rendering`).
 ---
 
-# Phaser 4 Core
+# Phaser 4 core
 
-Set up the foundation of a Phaser game: the `Game` config, the `Scene`
-lifecycle, asset loading, cameras, and passing data between scenes. Targets
-**Phaser 4.2** for new projects; keep an existing Phaser 3.90 project on its
-pinned major unless the user explicitly asks for a migration.
+Builds the foundation of a Phaser game: one `Phaser.Game`, a scene per screen, assets loaded
+per scene into a global cache, and a clear split between game rules and the scenes that draw
+them. New projects target **Phaser 4.3**. Keep the locked version, including 3.90 or 4.2,
+unless the user asks for a migration.
 
 ## When to use
 
-- Use when starting a Phaser game, wiring the `Phaser.Game` config, structuring
-  `Scene`s, loading assets in `preload`, or fixing scene transitions and shared
-  state.
-- Use when the project has `phaser` in `package.json` or `import Phaser from 'phaser'`,
-  and code uses `preload()`/`create()`/`update()`.
+- Starting a Phaser game, structuring scenes, loading assets, wiring cameras, passing data
+  between scenes, or porting Phaser 3 code to Phaser 4.
+- The project has `phaser` in `package.json`, `import Phaser from 'phaser'`, or classes that
+  extend `Phaser.Scene`.
+- Not for bodies, colliders and movement (`phaser-arcade-physics`), Matter.js physics, or
+  engine-neutral menu and HUD design (`game-ui-ux`; load it next to this skill for UI work).
 
-**When *not* to use:** movement, velocity, colliders, gravity, or overlap → use
-`phaser-arcade-physics`. Complex rigid-body simulation uses Matter physics (a
-separate concern). For cross-engine save/load patterns use `save-systems`.
+## Workflow
 
-## Core workflow
-
-1. **Detect the installed major first.** Read `package.json` and the lockfile. Use
-   Phaser 4.2 for new work; do not silently rewrite a Phaser 3 project as Phaser 4.
-2. **Create the game from a config.** `new Phaser.Game(config)` with `type:
-   Phaser.AUTO` (WebGL with Canvas fallback), a `width`/`height`, and a `scene`
-   array. The first scene (and any with `active: true`) starts automatically.
-3. **Model each screen as a `Scene`.** Subclass `Phaser.Scene`, pass a unique
-   `key` to `super`, and implement the lifecycle: `init(data)` → `preload()` →
-   `create(data)` → `update(time, delta)`.
-4. **Load assets in `preload`, use them in `create`.** Queued assets are not
-   available until `create`. The loader is per-scene; the cache it fills is global.
-5. **Reset per-run state in `init()`, not the constructor.** A scene instance is
-   reused across restarts, so constructor-set fields keep stale values.
-6. **Move between screens** with `this.scene.start/launch/switch/sleep/wake`.
-   Share data through `this.registry` (global) or a sibling scene's event emitter.
-7. **Run and observe.** Serve the page, open it, and confirm assets load (watch the
-   Network tab and console) and scenes switch as expected before assuming success.
+1. **Read the installed major.** Check `package.json` and the lockfile. Phaser 3 and 4 share
+   the scene model but not the renderer, so a v3 snippet can run and still look wrong in v4.
+2. **Keep rules out of scenes.** Put state and rules (score, turns, inventory, AI) in plain
+   modules with no Phaser import. A scene reads that state, draws it, and sends input actions
+   back. The rules then run under `node --test` without a browser, and a restart is just new
+   state.
+3. **Create one game from a config** with `type: Phaser.AUTO`, a size, a `scale` mode and a
+   `scene` array. The first scene in the array (and any with `active: true`) starts on boot.
+4. **One `Scene` subclass per screen** with a unique key. Reset run state in `init()`, queue
+   assets in `preload()`, build objects in `create()`, step in `update(time, delta)`.
+5. **Move between screens with the right verb** (`start`, `launch`, `run`, `switch`, `sleep`;
+   see Patterns 4) and share data through `this.registry` or a scene's `events`.
+6. **Pick where UI lives.** A score or health readout fits a parallel HUD scene. Text-heavy
+   menus and settings work better as HTML over the canvas (`this.add.dom` or a plain overlay).
+7. **Verify** with the build and the headless smoke check in [Verify](#verify).
 
 ## Patterns
 
-### 1. Game config + boot (ES module)
+### 1. Game config and boot
 
 ```js
-// main.js — one Game owns the renderer, loop, cache, and Scene Manager.
+// main.js: one Game owns the renderer, loop, cache and Scene Manager.
 import Phaser from 'phaser';
 import BootScene from './scenes/BootScene.js';
 import PlayScene from './scenes/PlayScene.js';
+import HudScene from './scenes/HudScene.js';
 
 const config = {
-  type: Phaser.AUTO,            // WebGL if available, else Canvas
+  type: Phaser.AUTO,               // WebGL, Canvas only as a fallback
+  parent: 'game',                  // id of the element that holds the canvas
   width: 800,
   height: 600,
   backgroundColor: '#1d1d28',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BootScene, PlayScene] // BootScene starts first
+  dom: { createContainer: true },  // only if you use this.add.dom(); needs `parent`
+  scene: [BootScene, PlayScene, HudScene], // later in the list = drawn on top
 };
 
-new Phaser.Game(config);
+const game = new Phaser.Game(config);
 ```
 
-### 2. A Scene with the full lifecycle
+### 2. A scene with the full lifecycle
 
 ```js
 // scenes/PlayScene.js
 import Phaser from 'phaser';
+import { createRun, stepRun } from '../rules/run.js'; // plain module, no Phaser import
 
 export default class PlayScene extends Phaser.Scene {
   constructor() {
-    super('play');                  // unique scene key
+    super('play');
   }
 
-  init(data) {
-    // Reset run-specific state HERE so restarts start clean.
-    this.score = 0;
-    this.level = data.level ?? 1;
+  init(data = {}) {
+    this.run = createRun({ level: data.level ?? 1 }); // runs on every (re)start
+    this.registry.set('score', this.run.score); // establish the key before the HUD subscribes
   }
 
   preload() {
-    // Queue downloads. Not usable until create().
     this.load.image('player', 'assets/player.png');
     this.load.spritesheet('coin', 'assets/coin.png', { frameWidth: 16, frameHeight: 16 });
   }
 
   create() {
     this.player = this.add.sprite(400, 300, 'player');
-    this.scoreText = this.add.text(10, 10, 'Score: 0', { fontSize: '20px', color: '#fff' });
     this.cursors = this.input.keyboard.createCursorKeys();
+    if (!this.scene.isActive('hud')) this.scene.launch('hud');
   }
 
   update(time, delta) {
-    // delta is milliseconds since last frame; divide by 1000 for seconds.
-    const speed = 200 * (delta / 1000);
-    if (this.cursors.left.isDown)  this.player.x -= speed;
-    if (this.cursors.right.isDown) this.player.x += speed;
+    const dir = (this.cursors.right.isDown ? 1 : 0) - (this.cursors.left.isDown ? 1 : 0);
+    stepRun(this.run, { dir }, delta / 1000); // delta is milliseconds
+    this.player.x = this.run.playerX;
+    // Updating an existing key emits changedata-score even if the value is unchanged.
+    if (this.registry.get('score') !== this.run.score) this.registry.set('score', this.run.score);
   }
 }
 ```
 
-### 3. Cross-scene data + events
+### 3. Cross-scene data and events
 
 ```js
-// The registry is a global DataManager shared by every scene.
-this.registry.set('coins', 0);                 // in any scene
-const coins = this.registry.get('coins');      // read anywhere
+// HUD scene: react to registry changes instead of polling every frame.
+create() {
+  this.scoreText = this.add.text(10, 10, '', { fontSize: '20px', color: '#fff' });
+  const onScore = (_parent, value) => this.scoreText.setText(`Score: ${value}`);
+  onScore(null, this.registry.get('score') ?? 0); // sync on launch and every HUD restart
+  this.registry.events.on('changedata-score', onScore);
+  // The registry outlives scenes: remove the listener or it stacks on every restart.
+  this.events.once('shutdown', () => this.registry.events.off('changedata-score', onScore));
+}
 
-// React to registry changes (e.g. a HUD scene listening to gameplay):
-this.registry.events.on('changedata-coins', (parent, value) => {
-  this.coinText.setText(`Coins: ${value}`);
-});
-
-// Talk directly to another running scene via its event emitter:
-const ui = this.scene.get('hud');
-ui.events.emit('show-message', 'Level cleared!');
 ```
 
-### 4. Scene transitions (pick the right verb)
+The first write to a key emits `setdata`. Only subsequent writes emit
+`changedata-score`. Seed the registry in Play's `init` and render the current value when
+the HUD opens, even if the game loaded a nonzero score. For transient messages to a running
+HUD, use `this.scene.get('hud').events.emit('show-message', 'Level cleared!')`.
+
+### 4. Scene transitions
 
 ```js
-this.scene.start('gameover', { score: this.score }); // stop this scene, start target
-this.scene.launch('hud');        // run a second scene in parallel (restarts it if already running)
-this.scene.run('hud');           // wake if sleeping, resume if paused, else (re)start
-this.scene.bringToTop('hud');    // draw order follows the scene list, not launch order
-this.scene.switch('menu');       // sleep this scene, start/wake target
-this.scene.pause();              // freeze updates but keep rendering (modal)
-this.scene.sleep();              // stop updating AND rendering, keep state for wake
+this.scene.start('gameover', { score }); // stop this scene, start the target
+this.scene.launch('hud');                // run in parallel; restarts it if already running
+this.scene.run('hud');                   // wake if asleep, resume if paused, else start
+this.scene.switch('menu');               // sleep this scene, start or wake the target
+this.scene.pause();                      // stop updating, keep drawing (modal menus)
+this.scene.sleep();                      // stop updating and drawing, keep state
+this.scene.bringToTop('hud');            // draw order follows the scene list
 ```
 
-### 5. A camera that follows the player
+### 5. HTML over the canvas
 
 ```js
-this.cameras.main.setBounds(0, 0, 1600, 1200);  // world size
-this.cameras.main.startFollow(this.player, true, 0.1, 0.1); // smooth lerp follow
-this.cameras.main.setZoom(1.5);
+// Requires dom.createContainer and parent in the game config (Pattern 1).
+const panel = this.add.dom(400, 300).createFromHTML(`
+  <form class="settings"><label>Volume <input name="vol" type="range"></label></form>`);
+panel.addListener('input');
+panel.on('input', (event) => this.sound.setVolume(event.target.value / 100));
 ```
 
-## Pitfalls
+### 6. Camera follow
 
-- **A key works once, then stays down (or Left + Right cancel out)** → in Phaser
-  4.2.1, a `keyup` cancelled before the keyboard manager receives it is ignored
-  because `event.defaultPrevented` is set. Inspect host-page listeners and browser
-  extensions before changing movement code. Read the keyboard diagnosis and
-  capture-phase fallback contract in `references/scene-flow.md`.
-- **Assets are `undefined` in `create`/`update`** → you forgot to queue them in
-  `preload`, or used the wrong key. The loader runs between `preload` and `create`.
-- **State leaks across a restart** → you set fields in the constructor. The Scene
-  instance is reused; reset run state in `init()` and clear arrays on `shutdown`.
-- **`this.scene.start` vs `this.scene.launch`** → `start` stops the calling scene;
-  `launch` runs the target alongside it. Using `start` for a HUD hides the game.
-- **HUD loses its state or draws behind the game** → `launch` (and `run`) on a scene
-  that is already running shuts it down and starts it again; launch the HUD once, or
-  guard with `if (!this.scene.isActive('hud'))`. Scenes draw in scene-list order, so a
-  HUD listed before the gameplay scene renders underneath it until you call
-  `this.scene.bringToTop('hud')`.
-- **Scene state read right after `start`/`launch` is stale** → scene operations are
-  queued and run at the start of the next game step, not synchronously.
-- **`this` is wrong in a callback** → arrow functions keep the Scene's `this`; plain
-  `function` callbacks need a context argument or `.bind(this)`.
-- **Phaser 2 tutorials don't work** → "States" were renamed to "Scenes" in Phaser 3,
-  and each Scene owns its own systems (input, cameras, tweens) rather than a global
-  Game World.
-- **Phaser 3 custom pipelines fail in Phaser 4** → Phaser 4 rebuilt the renderer and
-  replaced the old FX/pipeline extension points. Migrate custom shaders and renderer
-  plugins against the Phaser 4 guide; do not mechanically copy internal renderer code.
-- **A Phaser 3 snippet runs but looks wrong in Phaser 4** → common renames: `preFX`/
-  `postFX` and `BitmapMask` became filters (`obj.enableFilters()` then
-  `obj.filters.internal`/`.external`); `setPipeline('Light2D')` became
-  `setLighting(true)`; `setTintFill(c)` only logs an error, so use
-  `setTint(c).setTintMode(Phaser.TintModes.FILL)`; `Phaser.Math.TAU` is now 2π (use
-  `Phaser.Math.PI_OVER_2` where v3 code meant π/2); `Geom.Point` is gone (use
-  `Phaser.Math.Vector2`). Canvas rendering still works but is deprecated.
-- **Pixel art is blurry or shimmers while moving** → set `pixelArt: true` in the game
-  config. It turns off antialiasing and turns on `roundPixels`, which defaults to
-  `false` in Phaser 4.
-- **Nothing renders / black screen** → confirm the canvas mounted, `width`/`height`
-  are set, and a scene actually started (check `game.scene.dump()` output).
-- **Two canvases (two games running) after a hot reload or a React/Vue remount** →
-  a second `new Phaser.Game` ran while the first was still alive. Keep one instance
-  and call `game.destroy(true)` when the host component unmounts; the teardown
-  finishes on the next frame. Leave `noReturn` false, or no new game can start on
-  the page.
+```js
+this.cameras.main.setBounds(0, 0, 1600, 1200);
+this.cameras.main.startFollow(this.player, true, 0.1, 0.1); // lerp follow
+```
+
+## Verify
+
+1. Build or type-check first: `npm run build` (or `npx tsc --noEmit` in a TypeScript project)
+   must pass.
+2. Test the rules modules with `node --test` when step 2 of the workflow was followed.
+3. Run the actual build in a browser and check page errors, failed requests and the active
+   scenes. Wait for gameplay readiness, then **prove input affects play**. For an existing
+   Playwright test, a test-only entry can expose `window.game = game`. Use the real scene and
+   control names. This example assumes a loaded, unobstructed player with room to move.
+
+```js
+// After navigation, inside a test with a Playwright page.
+await page.waitForFunction(() => {
+  const scenes = window.game?.scene;
+  return scenes?.isActive('play') && scenes.isActive('hud') &&
+    scenes.getScene('play').player?.active;
+}, null, { timeout: 15000 });
+const x = await page.evaluate(() => window.game.scene.getScene('play').player.x);
+await page.keyboard.down('ArrowRight');
+try {
+  await page.waitForFunction(start => window.game.scene.getScene('play').player.x > start, x);
+} finally {
+  await page.keyboard.up('ArrowRight');
+}
+```
+
+4. Inspect a screenshot. Check a nonzero initial score, earn a point, restart twice and
+   confirm the HUD resets and updates once per change. Use `web-game-playtest` for repeatable
+   browser runs when installed. Keep test globals out of the public build.
+
+## Gotchas
+
+- **Assets are `undefined` in `create`** → they were not queued in `preload`, or the key is
+  wrong. The loader runs between `preload` and `create`. A failed file shows as a 404 in the
+  console, and sprites using that key draw Phaser's placeholder "missing" texture.
+- **State leaks across a restart** → fields set in the constructor. A scene instance is reused,
+  so reset run state in `init()` and clear collections on `shutdown`.
+- **HUD hidden, reset, or drawn underneath** → `start` stopped the gameplay scene; use
+  `launch`. A second `launch` or `run` on a running scene restarts it, so guard with
+  `isActive`. Scenes draw in scene-list order; call `bringToTop('hud')` if it was listed first.
+- **Scene state read right after `start`/`launch` is stale** → scene operations are queued and
+  run at the start of the next game step.
+- **`No DOM Container set in game config`** from `this.add.dom()` → add
+  `dom: { createContainer: true }` and a `parent` element to the game config.
+- **Keys stay down after release, or Left + Right cancel out** → Phaser 3.90 to 4.3.0 skip
+  keyboard events that are already `defaultPrevented`, so a host-page listener that cancels
+  `keyup` leaves the key held. Check host listeners and extensions before touching movement
+  code (diagnosis in the reference).
+- **A Phaser 3 snippet runs but looks wrong in Phaser 4** → `preFX`/`postFX` and `BitmapMask`
+  became filters (`obj.enableFilters()`, then `obj.filters.internal` / `.external`);
+  `setMask()` with a `GeometryMask` works only under Canvas and under WebGL just warns (use
+  `obj.filters.internal.addMask(shape)`); `setPipeline('Light2D')` became `setLighting(true)`;
+  `setTintFill(c)` only logs an error, use `setTint(c).setTintMode(Phaser.TintModes.FILL)`;
+  `Phaser.Math.TAU` is now 2π (use `Phaser.Math.PI_OVER_2` where v3 code meant π/2) and
+  `Phaser.Math.PI2` is gone (use `TAU`); `Geom.Point` is gone (use `Phaser.Math.Vector2`).
+- **A `RenderTexture` or `DynamicTexture` stays blank after `draw()` or `fill()`** → Phaser 4
+  buffers drawing commands; call `rt.render()` after them (`preserve(true)` keeps the
+  commands for the next `render()`).
+- **Phaser 3 custom pipelines, renderer plugins, `Mesh` or `Plane` fail in Phaser 4** → the
+  renderer was rebuilt; the old pipeline extension points and the `Mesh`/`Plane` objects are
+  gone (4.2 adds `Mesh2D` for flat textured triangles). Port against the v4 migration guide
+  instead of copying renderer internals. Canvas rendering still works but is deprecated.
+- **Pixel art is blurry or shimmers** → set `pixelArt: true`; it turns off antialiasing and
+  turns on `roundPixels`, which defaults to `false` in Phaser 4.
+- **Black screen with no error** → no scene started, or the canvas has no size. Run
+  `game.scene.dump()` in the console to list scene states.
+- **Two canvases after hot reload or a React/Vue remount** → a second `new Phaser.Game` ran
+  while the first was alive. Keep one instance and call `game.destroy(true)` on unmount; the
+  teardown finishes on the next frame. Leave `noReturn` false or no new game can start.
 
 ## References
 
-- For the full scene state machine (pause/resume vs sleep/wake vs stop/start, the
-  restart-state bug, removing/replacing scenes, and stuck keyboard input), read
-  `references/scene-flow.md`.
+- Read [`references/scene-flow.md`](references/scene-flow.md) when a transition behaves
+  unexpectedly (pause vs sleep vs stop), listeners stack up after restarts, a scene key must be
+  replaced, or keys stay stuck down.
 
 ## Related skills
 
-- `phaser-arcade-physics` — velocity, gravity, colliders, overlap, and groups.
-- `input-systems` — rebindable, multi-device input architecture (engine-agnostic).
-- `pixijs-rendering` / `threejs-scene-setup` — other browser rendering stacks.
-- `platformer` / `puzzle` — genre templates that compose Phaser skills.
+- `phaser-arcade-physics`: velocity, gravity, colliders, overlaps and groups.
+- `game-ui-ux`: HUD and menu layout, scaling and focus rules.
+- `input-systems`: rebindable, multi-device input architecture.
+- `platformer`, `puzzle`, `tower-defense`: genre skills that build on Phaser.
+
+## Version notes
+
+Last verified: 2026-12-14 against Phaser 4.3.0.
+
+- On 4.3 camera follow interprets lerp as the fraction per 60 Hz frame and compensates for
+  elapsed time. Remove custom frame-rate compensation when migrating and compare at 30/120 Hz.
+- The loader snapshots the base URL **when queuing** each file. Set it before adding files.
+  Retries now back off. Wait for the scene's ready state instead of sleeping through preload.
+- A timeline waits for its tweens to finish. If a transition never fires, check for an
+  infinite tween. Use `chain.removeTween(tween)` to drop one tween, `chain.remove()` for
+  the chain itself.
+- Sources: `npm view phaser dist-tags`,
+  [Phaser 4 migration guide](https://github.com/phaserjs/phaser/blob/v4.0.0/changelog/v4/4.0/MIGRATION-GUIDE.md),
+  [Phaser 3 to 4 article](https://phaser.io/news/2026/04/migrating-from-phaser-3-to-phaser-4-what-you-need-to-know),
+  [4.3 migration notes](https://github.com/phaserjs/phaser/blob/v4.3.0/changelog/v4/4.3/CHANGELOG-v4.3.0.md),
+  [DataManager](https://github.com/phaserjs/phaser/blob/v4.3.0/src/data/DataManager.js).
