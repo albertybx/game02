@@ -4,7 +4,7 @@
 
 這是使用者的遊戲專案範本（或從範本 `game-starter` 建立的遊戲專案）。`.claude/skills/` 裡有來自
 [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills)
-的 77 個遊戲開發 skill，加上一個 `router`。做遊戲相關的工作時，先用 `router` skill 挑出要讀的 skill，讀完再動手。
+的 82 個遊戲開發 skill（3.0.1 版，2026-12-20 更新），加上一個 `router`。做遊戲相關的工作時，先用 `router` skill 挑出要讀的 skill，讀完再動手。
 
 ## 使用者
 
