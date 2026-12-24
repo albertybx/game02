@@ -13,7 +13,7 @@ def rgb(h):
 
 class Vox:
     def __init__(self, n=1, h=84, seed=1):
-        self.n, self.S, self.H = n, T * n, h
+        self.n, self.S, self.H = n, int(T * n), h
         self.c = np.zeros((self.S, self.S, h, 3), np.uint8)
         self.o = np.zeros((self.S, self.S, h), bool)
         self.g = np.zeros((self.S, self.S, h), bool)  # 玻璃、燈：不太受陰影影響
@@ -68,7 +68,8 @@ class Vox:
                         t = (k - cz) / rz * 0.55 + (i + j - cx - cy) / rx * -0.12 + self.r.random() * 0.7 - 0.35
                         self.c[i, j, k] = rgb(cols[0] if t > 0.3 else cols[1] if t > -0.25 else cols[2])
 
-    def render(self, outline=True, shadow=False):
+    def render(self, outline=True, shadow=False, ink=0):
+        """ink：0＝柔和細線，1＝漫畫細黑線（背景），2＝漫畫粗黑線（地標）"""
         S, H = self.S, self.H
         W, HH = 2 * S, S + H
         # 每個像素一條視線：畫面 u=x-y、v=(x+y)/2-z；往前走 (-1,-1,-1)
@@ -104,7 +105,7 @@ class Vox:
         # 陽光從左前上方（+y 那側偏 -x）照過來：左下的牆亮、右下的牆暗
         L = np.array([-0.42, 0.55, 0.95])
         sh = np.zeros(len(h), bool)
-        for s in range(1, 100):
+        for s in range(1, 100 if H < 110 else H):
             sh |= occ(np.floor(nx + .5 + L[0] * s).astype(int), np.floor(ny + .5 + L[1] * s).astype(int), np.floor(nz + .5 + L[2] * s).astype(int))
         # 角落變暗
         ao = np.zeros(len(h))
@@ -131,7 +132,26 @@ class Vox:
             dn = np.vstack([F[1:], np.full((1, W), -1)])
             hi = (F == 0) & (dn > 0) & (Z > 1)
             img[hi] = img[hi] * 1.10 + 6
-            img[dark] = img[dark] * 0.46 + np.array([14, 8, 10])
+            if not ink:
+                img[dark] = img[dark] * 0.46 + np.array([14, 8, 10])
+            else:
+                # 飽和、對比高一點，接近角色的漫畫上色
+                g = img.mean(2, keepdims=True); k = 1.22 if ink == 1 else 1.3
+                img = (g + (img - g) * k - 128) * 1.06 + 130
+                # 牆角（左牆、右牆交界）和屋簷下面一條線
+                rt = np.hstack([F[:, 1:], np.full((HH, 1), -1)]); up = np.vstack([np.full((1, W), -1), F[:-1]])
+                near = np.abs(np.hstack([D[:, 1:], np.full((HH, 1), 1e9)]) - D) < 3
+                corner = M & (Z > 1) & (F == 2) & (rt == 1) & near
+                img[corner] *= 0.55
+                img[dark] = np.array([34, 24, 34]) if ink == 2 else img[dark] * 0.18 + np.array([34, 24, 32])
+                if ink == 2:  # 外輪廓再加粗一圈：畫在物件外側
+                    solid = M & (Z > 2)
+                    PD = np.pad(D, 1, constant_values=1e9); PS = np.pad(solid, 1)
+                    fat = np.zeros((HH, W), bool)
+                    for a, b in ((0, 1), (2, 1), (1, 0), (1, 2)):
+                        nd = PD[a:a + HH, b:b + W]; ns = PS[a:a + HH, b:b + W]
+                        fat |= ns & (D - nd > 14)
+                    img[fat] = np.array([34, 24, 34]); M = M | fat
         out = np.zeros((HH, W, 4), np.uint8)
         out[..., :3] = np.clip(img, 0, 255); out[..., 3] = M * 255
         if shadow:  # 沒有地面的圖：把落在地上的影子畫成半透明

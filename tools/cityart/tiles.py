@@ -3,6 +3,7 @@ import sys, os
 import numpy as np
 from vox import Vox, T, rgb
 
+INK = int(os.environ.get('INK', '1'))  # 0＝柔和，1＝漫畫細黑線
 ASPH, ASPH2, LINE = '#6f6c70', '#66636a', '#d9d3c0'
 WALK, WALK2, CURB = '#c9bda6', '#bcae97', '#dcd3bf'
 GRASS = ['#8fae5c', '#86a555', '#9ab868']
@@ -555,7 +556,7 @@ def make(a):
     k, out = a
     f, n, h, s, kw = D[k]
     v = Vox(n, h, s); f(v, **kw)
-    i = v.render(shadow=getattr(v, 'shadow', False)); i.resize((i.width * 2, i.height * 2), 0).save(os.path.join(out, k + '.png'), optimize=True); return k
+    i = v.render(shadow=getattr(v, 'shadow', False), ink=INK); i.resize((i.width * 2, i.height * 2), 0).save(os.path.join(out, k + '.png'), optimize=True); return k
 
 
 if __name__ == '__main__':
