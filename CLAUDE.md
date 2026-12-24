@@ -98,7 +98,7 @@
 
 **背景街區測試頁（2026-12-24，`ground-test.html`）**：使用者覺得地圖太空虛，要熱鬧、種類多（學校、公園等），地標要比背景大。淡色灰色的背景試過，看起來像褪色，不要再用。
 圖由 `python3 tools/cityart/tiles.py assets/cityblocks [名稱…]` 產生（`vox.py`＝小方塊蓋模型再拍成像素圖，斜度一定是 2:1；1 格＝96×96 個方塊），擺放規則、各區偏好、地標放大倍數在 `src/citytest.js`。
-地標正前方只放矮的（公園、球場），高樓不擋路。只有 `window.GROUND_TEST` 才會啟用，使用者滿意後才搬進正式遊戲。
+地標正前方只放矮的（公園、球場），高樓不擋路。背景用深色細邊線＋飽和一點的顏色（`INK=1`），配合角色和地標的漫畫黑線。也試過用同一方法重畫地標（分支 `claude/landmark-trial`），比現有地標粗糙，建議保留現有地標。只有 `window.GROUND_TEST` 才會啟用，使用者滿意後才搬進正式遊戲。
 
 **還沒決定的事**：
 - 新地圖（真實台北＋岔路）：已做成可選的第二張地圖（設定裡「地圖」），規則見 `docs/新地圖-規則決定.md`。程式用路網：`ROUTE.next/prev`（data.js）、`exits/aheadPath/junctionOptions/chooseExit`（game.js）；經典地圖也走同一套（next＝下一格）。2026-12-05 起預設改成新地圖（`title.js` 的 `newMapDefault` 讓舊玩家也換一次）。
