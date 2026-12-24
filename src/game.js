@@ -494,9 +494,8 @@ class GameScene extends Phaser.Scene {
     }
     const grass = this.textures.exists('bld_grass_tile') ? this.textures.get('bld_grass_tile').getSourceImage() : null;
     const gs = STYLE > 1 ? 1.04 : 1;
-    const urban = this.urbanCells(taipei); // 測試頁（ground-test.html）：市區的格子改成水泥、柏油色
+    const urban = this.urbanCells(taipei); // 測試頁（ground-test.html）：市區的格子改成淺色地面
     const urbanRnd = new Phaser.Math.RandomDataGenerator(['urban']);
-    const URBAN = ['#b9b1a3', '#c3bba9', '#aea89d', '#bfb3a0', '#b4ada4'];
     const tints = MAP_STYLE.tints || DISTRICT_TINTS;
     const diamond = (ctx, x, y, w, h) => { ctx.beginPath(); ctx.moveTo(x, y - h / 2); ctx.lineTo(x + w / 2, y); ctx.lineTo(x, y + h / 2); ctx.lineTo(x - w / 2, y); ctx.closePath(); };
     const CH = 2048;
@@ -517,17 +516,11 @@ class GameScene extends Phaser.Scene {
           const [c, r] = k.split(',').map(Number);
           const { x, y } = this.iso(c, r);
           if (urban.has(k)) {
-            // 水泥地：幾種相近的灰米色隨機挑，加一點小斑點；每 2 格畫一條淡淡的線，看起來像一個個街廓
-            ctx.fillStyle = URBAN[urbanRnd.between(0, URBAN.length - 1)]; diamond(ctx, x + ox, y + oy, ISO_W + 1, ISO_H + 1); ctx.fill();
-            for (let n = 0; n < 8; n++) {
-              ctx.fillStyle = urbanRnd.frac() < 0.5 ? 'rgba(255,255,255,0.18)' : 'rgba(60,50,40,0.12)';
-              ctx.fillRect(x + ox + urbanRnd.between(-34, 30), y + oy + urbanRnd.between(-11, 9), 4, 4);
-            }
-            if (c % 2 === 0 || r % 2 === 0) {
-              ctx.strokeStyle = 'rgba(245,240,228,0.55)'; ctx.lineWidth = 2; ctx.beginPath();
-              if (c % 2 === 0) { ctx.moveTo(x + ox - ISO_W / 2, y + oy); ctx.lineTo(x + ox, y + oy - ISO_H / 2); }
-              if (r % 2 === 0) { ctx.moveTo(x + ox, y + oy - ISO_H / 2); ctx.lineTo(x + ox + ISO_W / 2, y + oy); }
-              ctx.stroke();
+            // 乾淨的淺色地面：只有一個顏色，加一點點小斑點（不畫格線，看起來才不會亂）
+            ctx.fillStyle = '#d2c6a6'; diamond(ctx, x + ox, y + oy, ISO_W + 1, ISO_H + 1); ctx.fill();
+            for (let n = 0; n < 3; n++) {
+              ctx.fillStyle = urbanRnd.frac() < 0.5 ? 'rgba(255,255,255,0.16)' : 'rgba(90,75,50,0.10)';
+              ctx.fillRect(x + ox + urbanRnd.between(-34, 30), y + oy + urbanRnd.between(-11, 9), 5, 3);
             }
           } else if (grass) ctx.drawImage(grass, x + ox - (ISO_W * gs) / 2, y + oy - (ISO_H * gs) / 2, ISO_W * gs, ISO_H * gs);
           else { ctx.fillStyle = (c + r) % 2 === 0 ? '#5fb34a' : '#56a843'; diamond(ctx, x + ox, y + oy, ISO_W + 1, ISO_H + 1); ctx.fill(); }
