@@ -92,6 +92,7 @@ class GameScene extends Phaser.Scene {
     TILES.forEach((t, i) => this.refreshTile(i));
     this.stationIcons = [];
     this.drawMountains();
+    if (window.GROUND_TEST && this.newMap) drawCityBlocks(this); // 測試頁：背景街區（src/citytest.js）
     this.drawTrees();
     this.bakeStatic();
     this.createTokens();
@@ -701,6 +702,7 @@ class GameScene extends Phaser.Scene {
       if (t.type === 'chief') bld.setScale((full ? ISO_W - 6 : ISO_W - 34) / bld.width);
       bld.lotX = x; bld.lotY = y;
       if (t.type === 'chief') this.anchorBuilding(bld, 'chief');
+      if (t.type === 'chief' && window.GROUND_TEST && this.newMap) cityLandmark(this, bld, i);
       this.lotBuildings[i] = bld;
       const hit = this.add.zone(x, y - 20, ISO_W - 20, ISO_H + 40).setDepth(y + 19);
 
@@ -916,6 +918,7 @@ class GameScene extends Phaser.Scene {
     bld.setScale((st.level === 3 || MAP_STYLE.fullTileBuildings ? ISO_W - 6 : ISO_W - 22) / bld.width);
     bld.setOrigin(0.5, 1).setPosition(bld.lotX, bld.lotY + ISO_H / 2 - 2);
     this.anchorBuilding(bld, key);
+    if (window.GROUND_TEST && this.newMap && st.level === 3) cityLandmark(this, bld, i); // 測試頁：地標放大
   }
 
   // 有記錄底座位置的建築圖（風格 8）：底座左右兩個角剛好對齊地磚的左右兩個角
