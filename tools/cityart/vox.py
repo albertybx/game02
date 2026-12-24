@@ -156,8 +156,8 @@ class Vox:
         out[..., :3] = np.clip(img, 0, 255); out[..., 3] = M * 255
         if shadow:  # 沒有地面的圖：把落在地上的影子畫成半透明
             v0 = V + 0.0; gx, gy = np.floor(v0 + U / 2).astype(int), np.floor(v0 - U / 2).astype(int); gs = np.zeros(N, bool)
-            for s in range(1, 60):
+            for s in range(1, 26):
                 gs |= occ(np.floor(gx + .5 + L[0] * s).astype(int), np.floor(gy + .5 + L[1] * s).astype(int), np.full(N, int(L[2] * s)))
             gs = gs.reshape(HH, W) & ~M
-            out[gs] = (30, 60, 30, 95)
+            out[gs] = (58, 50, 56, 80)
         return Image.fromarray(out)
